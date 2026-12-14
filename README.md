@@ -16,6 +16,6 @@
   <a href="https://medium.com/@visy-ani/how-do-we-scale-an-ai-agent-016259077f94"><img src="assets/readme/article-1.8120a150.svg" width="100%" alt="How do we Scale an AI Agent?"></a><br>
   <a href="https://medium.com/@visy-ani/how-does-an-agent-remember-e5a0891b523e"><img src="assets/readme/article-2.bca4dc52.svg" width="100%" alt="How does an Agent Remember?"></a><br>
   <a href="https://medium.com/@visy-ani/what-actually-makes-an-ai-agent-dba44297da82"><img src="assets/readme/article-3.5d4625c5.svg" width="100%" alt="What actually makes an AI Agent"></a><br>
-  <a name="proof"></a><img src="assets/readme/proof.7fcb5ffd.svg" width="100%" alt="08 Proof of work"><br>
+  <a name="proof"></a><img src="assets/readme/proof.5902099f.svg" width="100%" alt="08 Proof of work"><br>
   <a href="https://maximem.ai"><img src="assets/readme/foot-maximem.77ae03b5.svg" width="11.795%" alt="maximem"></a><a href="https://www.linkedin.com/in/visy-ani/"><img src="assets/readme/foot-linkedin.4b967628.svg" width="9.936%" alt="linkedin"></a><a href="https://medium.com/@visy-ani"><img src="assets/readme/foot-medium.41085104.svg" width="8.075%" alt="medium"></a><a href="https://dev.to/visy-ani"><img src="assets/readme/foot-devto.c549a727.svg" width="8.075%" alt="devto"></a>
 </p>
