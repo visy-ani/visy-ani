@@ -7,7 +7,7 @@ on:
     - cron: "30 0 * * *"   # 06:00 IST
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, profile-polish]   # TEMP: test run on branch
     paths:
       - "scripts/readme/**"
       - ".github/workflows/refresh-readme.yml"
