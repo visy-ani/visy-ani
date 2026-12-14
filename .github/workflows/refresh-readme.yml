@@ -1,0 +1,51 @@
+name: Refresh README
+
+# Rebuilds the README artwork and the "Proof of work" panel from live contribution data.
+# Runs daily, on demand, and whenever the design or config changes.
+on:
+  schedule:
+    - cron: "30 0 * * *"   # 06:00 IST
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/readme/**"
+      - ".github/workflows/refresh-readme.yml"
+
+concurrency:
+  group: refresh-readme
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install font tooling
+        run: pip install fonttools brotli
+
+      - name: Build README
+        env:
+          CHROME: google-chrome
+          # GH_TOKEN (a PAT) lets the calendar count private contributions; falls back to public-only.
+          GH_TOKEN: ${{ secrets.GH_TOKEN || secrets.GITHUB_TOKEN }}
+        run: python3 scripts/readme/build.py --refresh
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git add -A README.md assets/readme scripts/readme
+          if git diff --staged --quiet; then
+            echo "No changes."
+          else
+            git commit -m "docs: refresh README stats"
+            git push
+          fi

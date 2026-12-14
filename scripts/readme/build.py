@@ -13,9 +13,9 @@ How it works
   * assets/readme/   the generated images the README points at
   * config.json      handle + every link
 
-Needs: Python 3 with fontTools + brotli, Google Chrome (macOS path below), and `gh` for --refresh.
+Needs: Python 3 with fontTools + brotli, Google Chrome (macOS path below, or set CHROME), and `gh` for --refresh.
 """
-import base64, hashlib, html, json, re, subprocess, sys, tempfile
+import base64, hashlib, html, json, os, re, subprocess, sys, tempfile
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -27,7 +27,7 @@ from fontTools.varLib import instancer
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 SRC, FONTS, OUT = HERE / "src", HERE / "fonts", ROOT / "assets" / "readme"
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")   # CI sets CHROME
 NS = "http://www.w3.org/2000/svg"
 ET.register_namespace("", NS)
 
