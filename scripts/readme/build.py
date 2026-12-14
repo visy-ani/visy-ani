@@ -158,7 +158,9 @@ def proof_block(stats):
     # stat cards
     svg = svg.replace('>[ N ]</text><text class="jb" x="24" y="112" font-size="10" fill="#858D88">auto-generated · 12 months',
                       f'>{stats["total"]:,}</text><text class="jb" x="24" y="112" font-size="10" fill="#858D88">auto-generated · 12 months')
-    svg = svg.replace('>[ N ]<tspan', f'>{streak(stats["days"])}<tspan')
+    n = streak(stats["days"])
+    svg = svg.replace('>[ N ]<tspan font-size="20" fill="#858D88"> days</tspan>',
+                      f'>{n}<tspan font-size="20" fill="#858D88"> {"day" if n == 1 else "days"}</tspan>')
     # language bars: same 220px track the design uses, split by share of the top three
     top = stats["languages"]
     tot = sum(s for _, s in top) or 1
