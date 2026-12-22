@@ -182,6 +182,8 @@ def os_summary_svg(prs, repos, stars, home_prs, home_label):
 def os_card_svg(n, r, measure):
     """One 436x168 card per repo, same frame as the project cards. r: {repo, prs:[{number,title}], issues, stars}."""
     owner, name = r["repo"].split("/", 1)
+    if name.lower() in ("docs", "documentation", "website", "site", "examples", "cookbook", "awesome"):
+        name = f"{owner}/{name}"           # a bare "docs" says nothing on its own
     size = 24
     while size > 15 and measure("sg", size, 700, name) > 330:
         size -= 1
