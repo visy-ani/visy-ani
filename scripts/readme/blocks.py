@@ -205,7 +205,7 @@ def os_card_svg(n, r, measure):
     if r["issues"]:
         tags.append(f'{r["issues"]} ISSUES FIXED' if r["issues"] > 1 else "ISSUE FIXED")
     if r["stars"]:
-        tags.append(f'\u2605 {short_num(r["stars"])}')
+        tags.append(f'{short_num(r["stars"])} STARS')
     pills, x = "", 24
     for t in tags:
         w = math.ceil(7.35 * len(t) + 18)
