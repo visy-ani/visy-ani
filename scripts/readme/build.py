@@ -107,6 +107,57 @@ def fetch_stats(handle):
             "languages": top}
 
 
+CONTRIB_Q = """query($q:String!){search(query:$q, type:ISSUE, first:100){nodes{
+  ... on PullRequest{number title url mergedAt repository{nameWithOwner isPrivate stargazerCount}}
+  ... on Issue{number title url closedAt stateReason repository{nameWithOwner isPrivate stargazerCount}}}}}"""
+
+
+def fetch_contribs(handle):
+    """Merged PRs and issues closed as fixed, in public repos that the handle does not own."""
+    prs = gh_graphql(CONTRIB_Q, q=f"author:{handle} is:pr is:merged -user:{handle}")["data"]["search"]["nodes"]
+    iss = gh_graphql(CONTRIB_Q, q=f"author:{handle} is:issue is:closed reason:completed -user:{handle}")["data"]["search"]["nodes"]
+    repos = {}
+    for kind, nodes in (("prs", prs), ("issue_list", iss)):
+        for n in nodes:
+            r = n.get("repository")
+            if not r or r["isPrivate"] or (kind == "issue_list" and n.get("stateReason") != "COMPLETED"):
+                continue
+            e = repos.setdefault(r["nameWithOwner"], {"repo": r["nameWithOwner"], "stars": r["stargazerCount"], "prs": [], "issue_list": []})
+            e[kind].append({"number": n["number"], "title": n["title"], "url": n["url"],
+                            "date": (n.get("mergedAt") or n.get("closedAt") or "")[:10]})
+    for e in repos.values():
+        for k in ("prs", "issue_list"):
+            e[k].sort(key=lambda x: x["date"], reverse=True)
+        e["issues"] = len(e["issue_list"])
+    return sorted(repos.values(), key=lambda e: (-e["stars"], -len(e["prs"]), e["repo"].lower()))
+
+
+def os_view(stats):
+    """Split fetched repos into the ones shown as cards and the 'home' org that only gets a count."""
+    oc = CFG.get("open_source", {})
+    home = {o.lower() for o in oc.get("home_owners", [])}
+    hide = {r.lower() for r in oc.get("hide_repos", [])}
+    shown, home_prs = [], 0
+    for e in stats.get("contributions", []):
+        owner = e["repo"].split("/")[0].lower()
+        if owner in home:
+            home_prs += len(e["prs"])
+        elif e["repo"].lower() not in hide and (e["prs"] or e["issues"]):
+            shown.append(e)
+    return shown, home_prs, oc.get("home_label", "my company's repos")
+
+
+def os_link(e):
+    if len(e["prs"]) == 1 and not e["issues"]:
+        return e["prs"][0]["url"]
+    if not e["prs"]:
+        return e["issue_list"][0]["url"] if e["issues"] == 1 else f"https://github.com/{e['repo']}/issues?q=is%3Aissue+author%3A{CFG['handle']}+reason%3Acompleted"
+    return f"https://github.com/{e['repo']}/pulls?q=is%3Apr+author%3A{CFG['handle']}+is%3Amerged"
+
+
+ALL_MERGED = "https://github.com/pulls?q=is%3Apr+is%3Amerged+author%3A{h}+-user%3A{h}"
+
+
 LEVEL_COLOR = {"NONE": "#151D19", "FIRST_QUARTILE": "#1E5B40", "SECOND_QUARTILE": "#5C9A4C",
                "THIRD_QUARTILE": "#B6F36A", "FOURTH_QUARTILE": "#B6F36A"}
 MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]
@@ -241,13 +292,32 @@ def build_images(stats):
         s, w, h = nested(f"article-{i + 1}", 0, 0)
         add(f"article-{i + 1}", W, h, s, a["title"])
 
-    # 08 proof + footer
+    # 08 open source: summary cards + one card per repo (odd count gets an "every merged PR" card)
+    shown, home_prs, home_label = os_view(stats)
+    s, w, h = nested("banner-opensource", 0, 0); add("opensource", W, h, s, "08 Open source")
+    (SRC / "os-summary.svg").write_text(blocks.os_summary_svg(sum(len(e["prs"]) for e in shown), len(shown),
+                                                              sum(e["stars"] for e in shown), home_prs, home_label), encoding="utf8")
+    s, w, h = nested("os-summary", 0, 0)
+    add("os-summary", W, h, s, "Merged pull requests, projects and combined stars")
+    for old in SRC.glob("os-card-*.svg"):
+        old.unlink()
+    cards = [blocks.os_card_svg(i + 1, e, measure) for i, e in enumerate(shown)]
+    if len(cards) % 2:
+        cards.append(blocks.os_more_svg(len(shown), CFG["handle"]))
+    last_row = len(cards) - 2
+    for i, svg in enumerate(cards):
+        (SRC / f"os-card-{i + 1}.svg").write_text(svg, encoding="utf8")
+        s, w, h = nested(f"os-card-{i + 1}", 0 if i % 2 == 0 else 4, 0)
+        add(f"os-{i + 1}", 440, h, s, shown[i]["repo"] if i < len(shown) else "Every merged PR",
+            pad=GRID_PAD if i < last_row else ROW_PAD)
+
+    # 09 proof + footer
     s1, _, _ = nested("banner-proof", 0, 0)
     p = proof_block(stats)
     a, end = head_attrs(p)
     s2 = f'<svg x="0" y="{48 + GAP}" width="{a["width"]}" height="{a["height"]}" viewBox="{a["viewBox"]}">{p[end:-6]}</svg>'
     s3, _, h3 = nested("footer", 0, 48 + GAP + 330 + GAP)
-    add("proof", W, 48 + GAP + 330 + GAP + h3, s1 + s2 + s3, "08 Proof of work. Contribution graph, contributions, current streak, top languages. Chaos / creation. Anish Yadav, Bengaluru.")
+    add("proof", W, 48 + GAP + 330 + GAP + h3, s1 + s2 + s3, "09 Proof of work. Contribution graph, contributions, current streak, top languages. Chaos / creation. Anish Yadav, Bengaluru.")
 
     # footer links: four slices
     ends = [x + w for _, x, w in FOOT]
@@ -424,6 +494,11 @@ def readme():
         return tag if p.get("private") else link(f"https://github.com/{CFG['handle']}/{p['repo']}", tag)
 
     work = [project(i) for i in range(6)]
+    shown, _, _ = os_view(STATS)
+    os_cards = [link(os_link(e), img(f"os-{i + 1}", 440, e["repo"])) for i, e in enumerate(shown)]
+    if len(os_cards) % 2:
+        os_cards.append(link(ALL_MERGED.format(h=CFG["handle"]), img(f"os-{len(os_cards) + 1}", 440, "Every merged PR")))
+    os_rows = [os_cards[i] + os_cards[i + 1] for i in range(0, len(os_cards), 2)]
     exp = "".join(link(L["experiments"][i]["url"], img(f"exp-{i + 1}", (292, 296, 292)[i], f"Experiment 0{i + 1}")) for i in ex)
     art = "<br>\n  ".join(link(CFG["articles"][i]["url"], img(f"article-{i + 1}", W, CFG["articles"][i]["title"])) for i in range(3))
     foot = "".join(link(L[n], img(f"foot-{n}", fb[i + 1] - fb[i], n)) for i, (n, *_) in enumerate(FOOT))
@@ -441,7 +516,10 @@ def readme():
         exp,
         '<a name="writing"></a>' + img("writing", alt="07 Writing"),
         art,
-        '<a name="proof"></a>' + img("proof", alt="08 Proof of work"),
+        '<a name="opensource"></a>' + img("opensource", alt="08 Open source"),
+        link(ALL_MERGED.format(h=CFG["handle"]), img("os-summary", alt="Merged pull requests in other codebases")),
+        *os_rows,
+        '<a name="proof"></a>' + img("proof", alt="09 Proof of work"),
         foot,
     ]
     return '<p align="center">\n  ' + "<br>\n  ".join(lines) + "\n</p>\n"
@@ -453,16 +531,24 @@ def write_blocks():
         (SRC / f"card-{i + 1}.svg").write_text(blocks.card_svg(i + 1, p, CFG["handle"]), encoding="utf8")
     (SRC / "arsenal.svg").write_text(blocks.arsenal_svg(CFG["arsenal"]), encoding="utf8")
     (SRC / "banner-writing.svg").write_text(blocks.banner_svg("07", "WRITING", "ᚹ", 36 + 12 * 11.8 + 1.4), encoding="utf8")
-    (SRC / "banner-proof.svg").write_text(blocks.banner_svg("08", "PROOF OF WORK", "ᛞ", 256), encoding="utf8")
+    (SRC / "banner-opensource.svg").write_text(blocks.banner_svg("08", "OPEN SOURCE", "ᚷ", 36 + 16 * 11.8 + 1.4), encoding="utf8")
+    (SRC / "banner-proof.svg").write_text(blocks.banner_svg("09", "PROOF OF WORK", "ᛞ", 256), encoding="utf8")
 
 
 def main():
     write_blocks()
     stats_path = HERE / "stats.json"
     if "--refresh" in sys.argv or not stats_path.exists():
-        stats_path.write_text(json.dumps(fetch_stats(CFG["handle"]), indent=1))
-        print("fetched contribution stats")
+        st = fetch_stats(CFG["handle"])
+        st["contributions"] = fetch_contribs(CFG["handle"])
+        stats_path.write_text(json.dumps(st, indent=1))
+        print(f"fetched contribution stats and {len(st['contributions'])} repos of merged work")
     stats = json.loads(stats_path.read_text())
+    if "contributions" not in stats:
+        stats["contributions"] = fetch_contribs(CFG["handle"])
+        stats_path.write_text(json.dumps(stats, indent=1))
+    global STATS
+    STATS = stats
 
     imgs = build_images(stats)
     done = outline_all(imgs)

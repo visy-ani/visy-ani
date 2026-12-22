@@ -405,5 +405,13 @@
         }
       ]
     }
-  ]
+  ],
+  "open_source": {
+    "_note": "Merged PRs and fixed issues in other people's public repos, fetched by build.py --refresh. home_owners get a count only; hide_repos are left out.",
+    "home_owners": [
+      "maximem-ai"
+    ],
+    "home_label": "maximem-ai",
+    "hide_repos": []
+  }
 }

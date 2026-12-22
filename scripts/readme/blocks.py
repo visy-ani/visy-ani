@@ -156,3 +156,84 @@ def article_row(n, a, measure, W=880):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H:g}" viewBox="0 0 {W} {H:g}" role="img" aria-label="{esc(label)}"><defs>{defs}</defs>'
             f'<rect x=".5" y=".5" width="{W - 1}" height="{H - 1:g}" rx="14" fill="#101715" stroke="#29332D"></rect>'
             f'<rect x="24" y="0" width="50" height="2" fill="{GREEN}"></rect>{left}{arrow}{body}</svg>'), H
+
+
+# ---------------------------------------------------------------- 08 open source: merged work in other codebases
+def short_num(n):
+    return f"{n / 1000:.1f}K".replace(".0K", "K") if n >= 1000 else str(n)
+
+
+def os_summary_svg(prs, repos, stars, home_prs, home_label):
+    """Three stat cards, same geometry as the proof panel's cards."""
+    cards = [("MERGED PRS", str(prs), GREEN, f"+ {home_prs} more into {home_label}" if home_prs else "into other codebases"),
+             ("PROJECTS", str(repos), GOLD, "public repos, not mine"),
+             ("COMBINED STARS", short_num(stars), "#E8ECE7", "on those projects")]
+    body = ""
+    for i, (label, num, color, sub) in enumerate(cards):
+        body += (f'<g transform="translate({300 * i},0)"><rect x=".5" y=".5" width="279" height="131" rx="14" fill="#101715" stroke="#29332D"></rect>'
+                 f'<rect x="24" y="0" width="40" height="2" fill="{color if color != "#E8ECE7" else GREEN}"></rect>'
+                 f'<text class="jb" x="24" y="38" font-size="11" letter-spacing="3" fill="#858D88">{label}</text>'
+                 f'<text class="sg" x="24" y="88" font-size="46" font-weight="700" fill="{color}">{esc(num)}</text>'
+                 f'<text class="jb" x="24" y="112" font-size="10" fill="#858D88">{esc(sub)}</text></g>')
+    label = f"{prs} pull requests merged into {repos} public projects with {short_num(stars)} combined stars."
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="880" height="132" viewBox="0 0 880 132" role="img" aria-label="{esc(label)}">{body}</svg>')
+
+
+def os_card_svg(n, r, measure):
+    """One 436x168 card per repo, same frame as the project cards. r: {repo, prs:[{number,title}], issues, stars}."""
+    owner, name = r["repo"].split("/", 1)
+    size = 24
+    while size > 15 and measure("sg", size, 700, name) > 330:
+        size -= 1
+    def clip(t, width):
+        if measure("sg", 13.5, 400, t) <= width:
+            return t
+        while t and measure("sg", 13.5, 400, t + "\u2026") > width:
+            t = t[:-1]
+        return t.rstrip() + "\u2026"
+    items = [(f'#{p["number"]}', p["title"]) for p in r["prs"][:2]]
+    if len(items) < 2:
+        items += [(f'#{i["number"]}', i["title"]) for i in r["issue_list"][:2 - len(items)]]
+    lines = ""
+    for i, (num, title) in enumerate(items):
+        y = 100 + 19 * i
+        lines += (f'<text class="jb" x="24" y="{y}" font-size="11" fill="{GOLD}">{esc(num)}</text>'
+                  f'<text class="sg" x="{24 + 6.6 * len(num) + 6:g}" y="{y}" font-size="13.5" fill="#858D88">{esc(clip(title, 388 - 6.6 * len(num) - 6))}</text>')
+    tags = []
+    if r["prs"]:
+        tags.append(f'{len(r["prs"])} MERGED' if len(r["prs"]) > 1 else "MERGED PR")
+    if r["issues"]:
+        tags.append(f'{r["issues"]} ISSUES FIXED' if r["issues"] > 1 else "ISSUE FIXED")
+    if r["stars"]:
+        tags.append(f'\u2605 {short_num(r["stars"])}')
+    pills, x = "", 24
+    for t in tags:
+        w = math.ceil(7.35 * len(t) + 18)
+        pills += f'<rect x="{x}" y="132" width="{w}" height="22" rx="5" fill="none" stroke="#1E5B40"></rect><text x="{x + 11}" y="147">{esc(t)}</text>'
+        x += w + 8
+    room = 412 - (x - 8) - 14
+    path = f'<text class="jb" x="412" y="147" font-size="10.5" fill="#858D88" text-anchor="end">{esc(owner)}</text>' if len(owner) * MONO_ADV <= room else ""
+    label = f'{r["repo"]}. ' + ". ".join(t for _, t in items) + ". " + ", ".join(tags).title() + "."
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="436" height="168" viewBox="0 0 436 168" role="img" aria-label="{esc(label)}">'
+            f'<rect x=".5" y=".5" width="435" height="167" rx="14" fill="#101715" stroke="#29332D"></rect>'
+            f'<rect x="24" y="0" width="50" height="2" fill="{GREEN}"></rect>'
+            f'<path d="M420 168 C 380 168 356 130 366 96" fill="none" stroke="{GOLD}" stroke-opacity=".25" stroke-width="2"></path>'
+            f'<text class="jb" x="24" y="38" font-size="12" letter-spacing="2" fill="{GOLD}">OS\u00b7{n:02d}</text>'
+            f'<circle cx="396" cy="36" r="15" fill="#151D19" stroke="{GREEN}"></circle>'
+            f'<path d="M390 42 L402 30 M395 30 H402 V37" fill="none" stroke="{GREEN}" stroke-width="1.6" stroke-linecap="round"></path>'
+            f'<text class="sg" x="24" y="74" font-size="{size}" font-weight="700" fill="#E8ECE7">{esc(name)}</text>{lines}'
+            f'<g class="jb" font-size="10.5" letter-spacing="1" fill="{GREEN}">{pills}</g>{path}</svg>')
+
+
+def os_more_svg(total, handle):
+    """Fills the last grid slot when the repo count is odd: a link to every merged PR on GitHub."""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="436" height="168" viewBox="0 0 436 168" role="img" aria-label="See every merged pull request on GitHub.">'
+            f'<rect x=".5" y=".5" width="435" height="167" rx="14" fill="#0D1311" stroke="#29332D" stroke-dasharray="4 4"></rect>'
+            f'<rect x="24" y="0" width="50" height="2" fill="{GOLD}"></rect>'
+            f'<text class="jb" x="24" y="38" font-size="12" letter-spacing="2" fill="{GOLD}">OS\u00b7ALL</text>'
+            f'<circle cx="396" cy="36" r="15" fill="#151D19" stroke="{GOLD}"></circle>'
+            f'<path d="M390 42 L402 30 M395 30 H402 V37" fill="none" stroke="{GOLD}" stroke-width="1.6" stroke-linecap="round"></path>'
+            f'<text class="sg" x="24" y="74" font-size="24" font-weight="700" fill="#E8ECE7">Every merged PR</text>'
+            f'<text class="sg" x="24" y="100" font-size="13.5" fill="#858D88">The live list on GitHub, refreshed</text>'
+            f'<text class="sg" x="24" y="119" font-size="13.5" fill="#858D88">as new work lands.</text>'
+            f'<text class="jb" x="412" y="147" font-size="10.5" fill="#858D88" text-anchor="end">author:{esc(handle)} is:merged</text></svg>')
