@@ -1,6 +1,6 @@
 {
  "fetched": "2026-12-22",
- "total": 7696,
+ "total": 7697,
  "days": [
   {
    "date": "2025-12-21",
@@ -1834,7 +1834,7 @@
   },
   {
    "date": "2026-12-22",
-   "contributionCount": 2,
+   "contributionCount": 3,
    "contributionLevel": "FIRST_QUARTILE"
   }
  ],
@@ -1851,5 +1851,508 @@
    "JavaScript",
    275762
   ]
+ ],
+ "contributions": [
+  {
+   "repo": "agno-agi/agno",
+   "stars": 43576,
+   "prs": [],
+   "issue_list": [
+    {
+     "number": 7787,
+     "title": "Add Synap long-term memory integration to cookbook",
+     "url": "https://github.com/agno-agi/agno/issues/7787",
+     "date": "2026-07-26"
+    }
+   ],
+   "issues": 1
+  },
+  {
+   "repo": "tonhowtf/omniget",
+   "stars": 15042,
+   "prs": [
+    {
+     "number": 496,
+     "title": "refactor: import components through #components subpath imports",
+     "url": "https://github.com/tonhowtf/omniget/pull/496",
+     "date": "2026-11-26"
+    },
+    {
+     "number": 495,
+     "title": "fix(shell): keep Tab focus inside the open command palette",
+     "url": "https://github.com/tonhowtf/omniget/pull/495",
+     "date": "2026-11-26"
+    },
+    {
+     "number": 494,
+     "title": "chore(clippy): refresh the linux baseline",
+     "url": "https://github.com/tonhowtf/omniget/pull/494",
+     "date": "2026-11-26"
+    },
+    {
+     "number": 469,
+     "title": "fix(shell): return focus when the command palette is dismissed",
+     "url": "https://github.com/tonhowtf/omniget/pull/469",
+     "date": "2026-11-24"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "neuml/txtai",
+   "stars": 13862,
+   "prs": [
+    {
+     "number": 1651,
+     "title": "Add pydantic ai agent backend",
+     "url": "https://github.com/neuml/txtai/pull/1651",
+     "date": "2026-11-25"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "NVIDIA/NeMo-Agent-Toolkit",
+   "stars": 2725,
+   "prs": [
+    {
+     "number": 1906,
+     "title": "docs(memory): add Synap third-party memory plugin",
+     "url": "https://github.com/NVIDIA/NeMo-Agent-Toolkit/pull/1906",
+     "date": "2026-05-08"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "google/adk-docs",
+   "stars": 1565,
+   "prs": [
+    {
+     "number": 1854,
+     "title": "docs(integrations): add Synap long-term memory integration",
+     "url": "https://github.com/google/adk-docs/pull/1854",
+     "date": "2026-06-24"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "IAAR-Shanghai/Awesome-AI-Memory",
+   "stars": 1344,
+   "prs": [
+    {
+     "number": 57,
+     "title": "Add Synap to Systems and Open Sources",
+     "url": "https://github.com/IAAR-Shanghai/Awesome-AI-Memory/pull/57",
+     "date": "2026-05-20"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "langchain-ai/docs",
+   "stars": 475,
+   "prs": [
+    {
+     "number": 4005,
+     "title": "docs: add Synap memory provider page",
+     "url": "https://github.com/langchain-ai/docs/pull/4005",
+     "date": "2026-07-29"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "deepset-ai/haystack-integrations",
+   "stars": 116,
+   "prs": [
+    {
+     "number": 471,
+     "title": "docs: add Synap managed memory integration",
+     "url": "https://github.com/deepset-ai/haystack-integrations/pull/471",
+     "date": "2026-07-09"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "maximem-ai/maximem_synap_sdk",
+   "stars": 83,
+   "prs": [
+    {
+     "number": 75,
+     "title": "sync: Public SDK repo: new README and community files (#1297)",
+     "url": "https://github.com/maximem-ai/maximem_synap_sdk/pull/75",
+     "date": "2026-09-30"
+    },
+    {
+     "number": 57,
+     "title": "Update title from 'Synap Memory' to 'Maximem Synap'",
+     "url": "https://github.com/maximem-ai/maximem_synap_sdk/pull/57",
+     "date": "2026-09-14"
+    },
+    {
+     "number": 36,
+     "title": "docs: rewrite CONTRIBUTING for the mirror, fix four-month-stale paths",
+     "url": "https://github.com/maximem-ai/maximem_synap_sdk/pull/36",
+     "date": "2026-08-15"
+    },
+    {
+     "number": 26,
+     "title": "docs(skills): set SYNAP_INSTANCE_ID alongside SYNAP_API_KEY",
+     "url": "https://github.com/maximem-ai/maximem_synap_sdk/pull/26",
+     "date": "2026-08-06"
+    },
+    {
+     "number": 23,
+     "title": "docs(skills): the singleton keys on the API key, not instance_id",
+     "url": "https://github.com/maximem-ai/maximem_synap_sdk/pull/23",
+     "date": "2026-08-06"
+    },
+    {
+     "number": 16,
+     "title": "fix(skills): stop documenting SYNAP_INSTANCE_ID as required setup",
+     "url": "https://github.com/maximem-ai/maximem_synap_sdk/pull/16",
+     "date": "2026-07-22"
+    },
+    {
+     "number": 15,
+     "title": "sync: Vercel eve + Strands/CAMEL/Smolagents integrations + MCP handshake fix + SDK catch-up",
+     "url": "https://github.com/maximem-ai/maximem_synap_sdk/pull/15",
+     "date": "2026-07-22"
+    },
+    {
+     "number": 14,
+     "title": "sync: relocate MCP server to packages/mcps/ + SDK catch-up",
+     "url": "https://github.com/maximem-ai/maximem_synap_sdk/pull/14",
+     "date": "2026-07-17"
+    },
+    {
+     "number": 11,
+     "title": "skill(synap): document namespaced JS API + bump JS stamps to 0.3.0 (D4)",
+     "url": "https://github.com/maximem-ai/maximem_synap_sdk/pull/11",
+     "date": "2026-06-20"
+    },
+    {
+     "number": 1,
+     "title": "feat(skills): add Maximem Synap skill for coding agents",
+     "url": "https://github.com/maximem-ai/maximem_synap_sdk/pull/1",
+     "date": "2026-05-06"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "s3onghyun/bulchimbeon",
+   "stars": 65,
+   "prs": [
+    {
+     "number": 97,
+     "title": "test(detection): cover Copilot CLI and OpenCode in AgentCatalogTests",
+     "url": "https://github.com/s3onghyun/bulchimbeon/pull/97",
+     "date": "2026-11-28"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "pipecat-ai/docs",
+   "stars": 48,
+   "prs": [
+    {
+     "number": 785,
+     "title": "docs: add Synap to memory community integrations",
+     "url": "https://github.com/pipecat-ai/docs/pull/785",
+     "date": "2026-05-04"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "maximem-ai/maximem_synap_core",
+   "stars": 35,
+   "prs": [
+    {
+     "number": 91,
+     "title": "chore: add glama.json and skills.sh badge",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/pull/91",
+     "date": "2026-12-11"
+    },
+    {
+     "number": 85,
+     "title": "Remove references to internal docs and scopes from comments",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/pull/85",
+     "date": "2026-12-08"
+    },
+    {
+     "number": 38,
+     "title": "Docs update",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/pull/38",
+     "date": "2026-11-17"
+    },
+    {
+     "number": 37,
+     "title": "Docs update",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/pull/37",
+     "date": "2026-11-17"
+    },
+    {
+     "number": 36,
+     "title": "README: link the Discord server",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/pull/36",
+     "date": "2026-11-16"
+    }
+   ],
+   "issue_list": [
+    {
+     "number": 24,
+     "title": "`/memories/batch` bypasses the rate limits",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/24",
+     "date": "2026-12-14"
+    },
+    {
+     "number": 16,
+     "title": "Knowledge update retires the old memory before the new one is written",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/16",
+     "date": "2026-12-14"
+    },
+    {
+     "number": 29,
+     "title": "Compaction status reports `completed` after a newer compaction failed",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/29",
+     "date": "2026-12-11"
+    },
+    {
+     "number": 27,
+     "title": "Strict mode: users of one customer overwrite each other's evidence chunks",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/27",
+     "date": "2026-12-11"
+    },
+    {
+     "number": 19,
+     "title": "A partial vector-search failure is cached as a complete result",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/19",
+     "date": "2026-12-11"
+    },
+    {
+     "number": 17,
+     "title": "Compaction lock expires mid-run and can be released by the wrong run",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/17",
+     "date": "2026-12-11"
+    },
+    {
+     "number": 15,
+     "title": "`/health` is ok while the compaction or retention worker is dead",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/15",
+     "date": "2026-12-11"
+    },
+    {
+     "number": 11,
+     "title": "Deleted memory text is kept in the audit log and served by the memory browser",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/11",
+     "date": "2026-12-11"
+    },
+    {
+     "number": 9,
+     "title": "Restarting the server loses in-flight ingestions; status stays `processing` forever",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/9",
+     "date": "2026-12-11"
+    },
+    {
+     "number": 48,
+     "title": "e2e: a memory deleted by id should stop showing up in recall",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/48",
+     "date": "2026-12-02"
+    },
+    {
+     "number": 46,
+     "title": "Example: TypeScript chat with the JS SDK + Vercel AI SDK",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/46",
+     "date": "2026-12-01"
+    },
+    {
+     "number": 23,
+     "title": "Unknown `types` in context fetch silently return every type",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/23",
+     "date": "2026-12-01"
+    },
+    {
+     "number": 20,
+     "title": "Conversation context cache serves stale recent turns for up to 30 minutes",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/20",
+     "date": "2026-12-01"
+    },
+    {
+     "number": 25,
+     "title": "Truncated or invalid LLM extraction reply yields zero memories with status `completed`",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/25",
+     "date": "2026-11-30"
+    },
+    {
+     "number": 33,
+     "title": "A single over-budget line is never split and goes to the LLM whole",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/33",
+     "date": "2026-11-27"
+    },
+    {
+     "number": 22,
+     "title": "Internal entity tags leak into memory content",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/22",
+     "date": "2026-11-27"
+    },
+    {
+     "number": 32,
+     "title": "Text before the first turn marker is dropped when a long conversation is split",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/32",
+     "date": "2026-11-25"
+    },
+    {
+     "number": 21,
+     "title": "Returned `document_id` does not match the one stored on the memories",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/21",
+     "date": "2026-11-25"
+    },
+    {
+     "number": 47,
+     "title": "Add config/samples/consumer-app.yml",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/47",
+     "date": "2026-11-23"
+    },
+    {
+     "number": 45,
+     "title": "Example: fully local with Ollama, no API key",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/45",
+     "date": "2026-11-23"
+    },
+    {
+     "number": 44,
+     "title": "Example: CrewAI crew that keeps memory across runs",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/44",
+     "date": "2026-11-23"
+    },
+    {
+     "number": 43,
+     "title": "Example: LangChain agent that remembers users with Synap",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/43",
+     "date": "2026-11-23"
+    },
+    {
+     "number": 41,
+     "title": "Add tests for skills/synap-core/scripts/check_config.py",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/41",
+     "date": "2026-11-23"
+    },
+    {
+     "number": 35,
+     "title": "Client-scope memories don't appear in cached user fetches for up to 5 minutes",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/35",
+     "date": "2026-11-23"
+    },
+    {
+     "number": 34,
+     "title": "Different query lists share one retrieval cache entry",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/34",
+     "date": "2026-11-23"
+    },
+    {
+     "number": 31,
+     "title": "MACA plugin job fails permanently on a single 5xx from Cloud",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/31",
+     "date": "2026-11-23"
+    },
+    {
+     "number": 42,
+     "title": "Add tests for preflight.py and wait_healthy.py",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/42",
+     "date": "2026-11-22"
+    },
+    {
+     "number": 30,
+     "title": "A complete leftover `.part` file makes first start fail on every boot",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/30",
+     "date": "2026-11-17"
+    }
+   ],
+   "issues": 28
+  },
+  {
+   "repo": "emreocell/Praxi-Bot",
+   "stars": 33,
+   "prs": [
+    {
+     "number": 740,
+     "title": "docs(skills): add the macOS file dialogs skill (#169)",
+     "url": "https://github.com/emreocell/Praxi-Bot/pull/740",
+     "date": "2026-11-24"
+    },
+    {
+     "number": 673,
+     "title": "fix(provider-catalog): replace retired llama models in the groq preset (#184)",
+     "url": "https://github.com/emreocell/Praxi-Bot/pull/673",
+     "date": "2026-11-23"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "Stellenbosch-Technologies/rhebok",
+   "stars": 14,
+   "prs": [
+    {
+     "number": 86,
+     "title": "the Ollama embedder only says to pull the model on a 400 or 404",
+     "url": "https://github.com/Stellenbosch-Technologies/rhebok/pull/86",
+     "date": "2026-11-26"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "mnema-work/mnema",
+   "stars": 5,
+   "prs": [
+    {
+     "number": 1456,
+     "title": "Test that every served MCP tool schema uses only known keywords",
+     "url": "https://github.com/mnema-work/mnema/pull/1456",
+     "date": "2026-11-23"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "bhavuklabs/sleepnswipe",
+   "stars": 4,
+   "prs": [
+    {
+     "number": 2,
+     "title": "Project Structure Completed",
+     "url": "https://github.com/bhavuklabs/sleepnswipe/pull/2",
+     "date": "2024-11-26"
+    },
+    {
+     "number": 1,
+     "title": "Created Project Structure",
+     "url": "https://github.com/bhavuklabs/sleepnswipe/pull/1",
+     "date": "2024-11-26"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  }
  ]
 }
