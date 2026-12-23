@@ -1,6 +1,6 @@
 {
  "fetched": "2026-12-23",
- "total": 7717,
+ "total": 7722,
  "days": [
   {
    "date": "2025-12-21",
@@ -1839,7 +1839,7 @@
   },
   {
    "date": "2026-12-23",
-   "contributionCount": 1,
+   "contributionCount": 6,
    "contributionLevel": "FIRST_QUARTILE"
   }
  ],
@@ -1860,7 +1860,7 @@
  "contributions": [
   {
    "repo": "agno-agi/agno",
-   "stars": 43584,
+   "stars": 43591,
    "prs": [],
    "issue_list": [
     {
@@ -1906,7 +1906,7 @@
   },
   {
    "repo": "neuml/txtai",
-   "stars": 13866,
+   "stars": 13867,
    "prs": [
     {
      "number": 1651,
@@ -2079,6 +2079,26 @@
      "title": "docs: add Synap to memory community integrations",
      "url": "https://github.com/pipecat-ai/docs/pull/785",
      "date": "2026-05-04"
+    }
+   ],
+   "issue_list": [],
+   "issues": 0
+  },
+  {
+   "repo": "emreocell/Praxi-Bot",
+   "stars": 40,
+   "prs": [
+    {
+     "number": 740,
+     "title": "docs(skills): add the macOS file dialogs skill (#169)",
+     "url": "https://github.com/emreocell/Praxi-Bot/pull/740",
+     "date": "2026-11-24"
+    },
+    {
+     "number": 673,
+     "title": "fix(provider-catalog): replace retired llama models in the groq preset (#184)",
+     "url": "https://github.com/emreocell/Praxi-Bot/pull/673",
+     "date": "2026-11-23"
     }
    ],
    "issue_list": [],
@@ -2302,26 +2322,6 @@
     }
    ],
    "issues": 30
-  },
-  {
-   "repo": "emreocell/Praxi-Bot",
-   "stars": 33,
-   "prs": [
-    {
-     "number": 740,
-     "title": "docs(skills): add the macOS file dialogs skill (#169)",
-     "url": "https://github.com/emreocell/Praxi-Bot/pull/740",
-     "date": "2026-11-24"
-    },
-    {
-     "number": 673,
-     "title": "fix(provider-catalog): replace retired llama models in the groq preset (#184)",
-     "url": "https://github.com/emreocell/Praxi-Bot/pull/673",
-     "date": "2026-11-23"
-    }
-   ],
-   "issue_list": [],
-   "issues": 0
   },
   {
    "repo": "Stellenbosch-Technologies/rhebok",
