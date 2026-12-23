@@ -1,6 +1,6 @@
 {
- "fetched": "2026-12-22",
- "total": 7700,
+ "fetched": "2026-12-23",
+ "total": 7717,
  "days": [
   {
    "date": "2025-12-21",
@@ -1834,7 +1834,12 @@
   },
   {
    "date": "2026-12-22",
-   "contributionCount": 6,
+   "contributionCount": 22,
+   "contributionLevel": "FIRST_QUARTILE"
+  },
+  {
+   "date": "2026-12-23",
+   "contributionCount": 1,
    "contributionLevel": "FIRST_QUARTILE"
   }
  ],
@@ -1855,7 +1860,7 @@
  "contributions": [
   {
    "repo": "agno-agi/agno",
-   "stars": 43576,
+   "stars": 43584,
    "prs": [],
    "issue_list": [
     {
@@ -1869,7 +1874,7 @@
   },
   {
    "repo": "tonhowtf/omniget",
-   "stars": 15042,
+   "stars": 15065,
    "prs": [
     {
      "number": 496,
@@ -1901,7 +1906,7 @@
   },
   {
    "repo": "neuml/txtai",
-   "stars": 13862,
+   "stars": 13866,
    "prs": [
     {
      "number": 1651,
@@ -2116,6 +2121,18 @@
    ],
    "issue_list": [
     {
+     "number": 18,
+     "title": "Idle compaction sweep misses turns that arrive during a compaction",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/18",
+     "date": "2026-12-22"
+    },
+    {
+     "number": 13,
+     "title": "Embedding failures store zero vectors and report `completed`",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/13",
+     "date": "2026-12-22"
+    },
+    {
      "number": 24,
      "title": "`/memories/batch` bypasses the rate limits",
      "url": "https://github.com/maximem-ai/maximem_synap_core/issues/24",
@@ -2284,7 +2301,7 @@
      "date": "2026-11-17"
     }
    ],
-   "issues": 28
+   "issues": 30
   },
   {
    "repo": "emreocell/Praxi-Bot",
