@@ -412,6 +412,10 @@
       "maximem-ai"
     ],
     "home_label": "maximem-ai",
-    "hide_repos": []
+    "hide_repos": [
+      "langchain-ai/docs",
+      "pipecat-ai/docs",
+      "bhavuklabs/sleepnswipe"
+    ]
   }
 }

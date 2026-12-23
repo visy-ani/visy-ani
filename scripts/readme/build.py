@@ -263,9 +263,13 @@ def build_images(stats):
         add(f"nav-{a}", x1 - x0, NAV_H, body, t)
 
     # identity: the three aspect cards, straight under the hero
+    def plain(svg):                       # cards without the illustration and the green top edge
+        svg = re.sub(r'<rect x="24" y="0" width="\d+" height="2" fill="#B6F36A"></rect>', "", svg)
+        cut = svg.rindex("</text>") + len("</text>")
+        return svg[:cut] + "</svg>"
     parts = []
     for i, x in enumerate((0, 296, 592)):
-        s, w, h = nested(f"aspect-{i + 1}", x, 0); parts.append(s)
+        s, w, h = nested(f"aspect-{i + 1}", x, 0, plain); parts.append(s)
     add("identity", W, 200, "".join(parts), "Designer, Engineer, Experimenter.")
 
     # now: Maximem
@@ -316,7 +320,7 @@ def build_images(stats):
 
     # 05 proof + footer
     s1, _, _ = nested("banner-proof", 0, 0)
-    p = proof_block(stats)
+    p = re.sub(r'<rect x="24" y="0" width="40" height="2" fill="#[0-9A-F]{6}"></rect>', "", proof_block(stats))
     a, end = head_attrs(p)
     s2 = f'<svg x="0" y="{48 + GAP}" width="{a["width"]}" height="{a["height"]}" viewBox="{a["viewBox"]}">{p[end:-6]}</svg>'
     fsvg, h3 = compact.footer_slim()

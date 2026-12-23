@@ -38,14 +38,10 @@ def arrow(cx, cy, r=13, color=GREEN):
 # ---------------------------------------------------------------- now: Maximem, one compact card
 def maximem_card(src_svg, measure):
     """Keeps the source card's tree graphic, scaled into the right side; text tightened on the left."""
-    art = src_svg[src_svg.index('<ellipse cx="660" cy="298"'):src_svg.rindex("</svg>")]
     H = 188
     line2 = "The layer that lets agents remember."
     x2 = 40 + measure("sg", 15, 400, line2) + 14
-    body = (f'<defs><clipPath id="cMx"><rect x=".5" y=".5" width="879" height="{H - 1}" rx="16"></rect></clipPath></defs>'
-            f'<rect x=".5" y=".5" width="879" height="{H - 1}" rx="16" fill="{PANEL}" stroke="{LINE}"></rect>'
-            f'<g clip-path="url(#cMx)"><g transform="translate(340,-14) scale(.6)"><ellipse cx="660" cy="160" rx="260" ry="170" fill="url(#rEm)"></ellipse>{art}</g></g>'
-            f'<rect x="40" y="0" width="90" height="2" fill="{GREEN}"></rect>'
+    body = (f'<rect x=".5" y=".5" width="879" height="{H - 1}" rx="16" fill="{PANEL}" stroke="{LINE}"></rect>'
             f'<circle cx="46" cy="38" r="4" fill="{GREEN}" filter="url(#fGlow)"></circle>'
             f'<text class="jb" x="60" y="42" font-size="12" letter-spacing="4" fill="{GREEN}">NOW · BUILDING</text>'
             f'<text class="sg" x="40" y="92" font-size="44" font-weight="700" fill="{INK}" letter-spacing="-1">Maximem <tspan fill="{GREEN}">AI</tspan></text>'
@@ -78,8 +74,6 @@ def work_tiles(projects, handle, measure):
         private = p.get("private", False)
         ty = H - 34
         body = (f'<rect x=".5" y=".5" width="287" height="{H - 1}" rx="14" fill="{PANEL}" stroke="{LINE}"></rect>'
-                f'<rect x="22" y="0" width="44" height="2" fill="{GREEN}"></rect>'
-                f'<path d="M276 {H} C 244 {H} 226 {H - 34} 234 {H - 62}" fill="none" stroke="{GOLD}" stroke-opacity=".22" stroke-width="2"></path>'
                 f'<text class="jb" x="22" y="32" font-size="11" letter-spacing="2" fill="{GOLD}">{n:02d}{"  ·  PRIVATE" if private else ""}</text>'
                 + ("" if private else arrow(260, 30))
                 + f'<text class="sg" x="22" y="64" font-size="{size:g}" font-weight="700" fill="{INK}">{esc(p["title"])}</text>'
@@ -125,7 +119,6 @@ def article_slim(n, a, measure):
     title = wrap_text(a["title"], 312, measure, "sg", 18, 700)[:2]
     claps = f'{a["claps"]} CLAPS' if a.get("claps") is not None else ""
     body = (f'<rect x=".5" y=".5" width="879" height="{H - 1}" rx="14" fill="{PANEL}" stroke="{LINE}"></rect>'
-            f'<rect x="24" y="0" width="44" height="2" fill="{GREEN}"></rect>'
             f'<text class="jb" x="24" y="34" font-size="11" letter-spacing="2" fill="{GOLD}">W·{n:02d}</text>')
     if claps:
         w = math.ceil(mono_w(claps, 9.5, 1) + 14)
@@ -174,12 +167,7 @@ def article_slim(n, a, measure):
 # ---------------------------------------------------------------- open source: one stats strip + three tiles per row
 def os_strip(prs, repos, stars, home_prs, home_label, issues):
     H = 72
-    cells = [(str(prs), "MERGED PRS", GREEN), (str(repos), "PROJECTS", GOLD),
-             (short_num(stars), "COMBINED STARS", INK)]
-    if issues:
-        cells.append((str(issues), "ISSUES FIXED", INK))
-    if home_prs:
-        cells.append((f"+{home_prs}", f"AT {home_label.upper()}", MUTED))
+    cells = [(str(prs), "MERGED PRS", GREEN), (str(repos), "PROJECTS", GOLD)]
     cw = 880 / len(cells)
     body = f'<rect x=".5" y=".5" width="879" height="{H - 1}" rx="14" fill="{PANEL}" stroke="{LINE}"></rect>'
     for i, (num, label, color) in enumerate(cells):
@@ -207,7 +195,6 @@ def os_tile(r, measure):
     cwid = mono_w(count, 9.5, 1)
     title = clip(measure, "sg", 12, 400, f'#{first["number"]} {first["title"]}', 248 - cwid - 8)
     body = (f'<rect x=".5" y=".5" width="287" height="{H - 1}" rx="12" fill="{PANEL}" stroke="{LINE}"></rect>'
-            f'<rect x="18" y="0" width="30" height="2" fill="{GREEN}"></rect>'
             f'<text class="sg" x="18" y="31" font-size="{size:g}" font-weight="700" fill="{INK}">{esc(name)}</text>'
             f'<text class="jb" x="270" y="30" font-size="9.5" letter-spacing="1" fill="{GOLD}" text-anchor="end">{stars}</text>'
             f'<text class="jb" x="18" y="53" font-size="9.5" letter-spacing="1" fill="{GREEN}">{count}</text>'
@@ -219,7 +206,6 @@ def os_tile(r, measure):
 def os_all_tile(handle):
     H = 72
     body = (f'<rect x=".5" y=".5" width="287" height="{H - 1}" rx="12" fill="#0D1311" stroke="{LINE}" stroke-dasharray="4 4"></rect>'
-            f'<rect x="18" y="0" width="30" height="2" fill="{GOLD}"></rect>'
             f'<text class="sg" x="18" y="31" font-size="15" font-weight="700" fill="{INK}">Every merged PR</text>'
             f'<text class="jb" x="18" y="53" font-size="9.5" letter-spacing="1" fill="{MUTED}">LIVE LIST ON GITHUB</text>' + arrow(256, 36, 12, GOLD))
     return f'<svg {NS} width="288" height="{H}" viewBox="0 0 288 {H}" role="img" aria-label="Every merged pull request, live on GitHub.">{body}</svg>', H
