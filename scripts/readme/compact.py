@@ -171,11 +171,11 @@ def os_strip(prs, repos, stars, home_prs, home_label, issues):
     cw = 880 / len(cells)
     body = f'<rect x=".5" y=".5" width="879" height="{H - 1}" rx="14" fill="{PANEL}" stroke="{LINE}"></rect>'
     for i, (num, label, color) in enumerate(cells):
-        x = 24 + cw * i
+        x = cw * i + cw / 2
         if i:
             body += f'<path d="M{cw * i:g} 18 V{H - 18}" stroke="{LINE}"></path>'
-        body += (f'<text class="sg" x="{x:g}" y="38" font-size="28" font-weight="700" fill="{color}">{esc(num)}</text>'
-                 f'<text class="jb" x="{x:g}" y="56" font-size="9.5" letter-spacing="2" fill="{MUTED}">{esc(label)}</text>')
+        body += (f'<text class="sg" x="{x:g}" y="38" font-size="28" font-weight="700" fill="{color}" text-anchor="middle">{esc(num)}</text>'
+                 f'<text class="jb" x="{x:g}" y="56" font-size="9.5" letter-spacing="2" fill="{MUTED}" text-anchor="middle">{esc(label)}</text>')
     label = f"{prs} pull requests merged into {repos} public projects with {short_num(stars)} combined stars."
     return f'<svg {NS} width="880" height="{H}" viewBox="0 0 880 {H}" role="img" aria-label="{esc(label)}">{body}</svg>', H
 
@@ -219,3 +219,73 @@ def footer_slim():
             f'<text class="rn" x="440" y="52" font-size="24" letter-spacing="12" text-anchor="middle" fill="{GOLD}">ᛚᛟᚲᛁ</text>'
             f'<text class="jb" x="440" y="70" font-size="10.5" letter-spacing="4" text-anchor="middle" fill="{MUTED}">CHAOS / CREATION  ·  ANISH YADAV  ·  BENGALURU</text>')
     return f'<svg {NS} width="880" height="{H}" viewBox="0 0 880 {H}" role="img" aria-label="Chaos slash creation. Anish Yadav, Bengaluru.">{body}</svg>', H
+
+
+# ---------------------------------------------------------------- hero: text only, centred
+def hero_text(measure):
+    """Every run is placed at an explicit x so the line centres the same in every renderer."""
+    C = 440
+
+    def run_w(kind, size, weight, text, ls=0):
+        if kind == "jb":
+            return mono_w(text, size, ls)
+        return measure(kind, size, weight, text) + ls * len(text)
+
+    def centred(y, runs, gap=0):
+        """runs: [(kind, size, weight, fill, text, ls, dx_before)]"""
+        total = sum(run_w(k, sz, w, t, ls) + dx for k, sz, w, _, t, ls, dx in runs)
+        x, out = C - total / 2, ""
+        for k, sz, w, fill, t, ls, dx in runs:
+            x += dx
+            wt = f' font-weight="{w}"' if w != 400 else ""
+            lsa = f' letter-spacing="{ls:g}"' if ls else ""
+            out += f'<text class="{k}" x="{x:.2f}" y="{y}" font-size="{sz:g}"{wt}{lsa} fill="{fill}">{esc(t)}</text>'
+            x += run_w(k, sz, w, t, ls)
+        return out
+
+    body = centred(50, [("jb", 11, 400, MUTED, "// FILE: ", 3, 0), ("jb", 11, 400, GOLD, "anish.codex", 3, 0)])
+    body += centred(114, [("sg", 50, 700, INK, "ANISH", 2, 0), ("sg", 50, 700, GREEN, "YADAV", 2, 22)])
+    tag = [("cg", 62, 600, GOLD, "designer", 0, 0), ("sg", 20, 400, MUTED, "by instinct.", 0, 12),
+           ("sg", 46, 700, GREEN, "engineer", -1, 40), ("sg", 20, 400, MUTED, "by curiosity.", 0, 12)]
+    if sum(run_w(k, sz, w, t, ls) + dx for k, sz, w, _, t, ls, dx in tag) <= 780:
+        body += centred(190, tag); y = 222
+    else:
+        body += centred(176, tag[:2]) + centred(228, [tag[2][:6] + (0,), tag[3]]); y = 250
+    body += f'<rect x="{C - 220}" y="{y}" width="440" height="2" fill="url(#gBif)"></rect>'
+    body += centred(y + 32, [("jb", 12, 400, INK, "FOUNDING ENGINEER @ ", 2, 0), ("jb", 12, 400, GREEN, "MAXIMEM AI", 2, 0),
+                             ("jb", 12, 400, INK, "· DESIGNER · BUILDER", 2, mono_w(" ", 12, 2))])
+    H = y + 56
+    head = (f'<rect width="880" height="{H}" rx="14" fill="url(#gPanel)" stroke="{LINE}"></rect>'
+            f'<ellipse cx="440" cy="{H / 2:g}" rx="420" ry="{H / 2:g}" fill="url(#rEm)" opacity=".55"></ellipse>')
+    return (f'<svg {NS} width="880" height="{H}" viewBox="0 0 880 {H}" role="img" '
+            f'aria-label="Anish Yadav. Designer by instinct. Engineer by curiosity. Founding Engineer at Maximem AI, designer, builder.">{head}{body}</svg>'), H
+
+
+# ---------------------------------------------------------------- identity: aspect cards, tightened
+def aspect_tight(src):
+    """Source aspect card without its illustration or top edge, moved up so the text fills the card."""
+    src = re.sub(r'<rect x="24" y="0" width="\d+" height="2" fill="#B6F36A"></rect>', "", src)
+    src = src[:src.rindex("</text>") + len("</text>")] + "</svg>"
+    ymap = {"44": "40", "42": "38", "94": "86", "128": "116", "148": "135", "166": "153"}
+    src = re.sub(r'(<text[^>]*? y=")(\d+)(")', lambda m: m.group(1) + ymap.get(m.group(2), m.group(2)) + m.group(3), src)
+    H = 176
+    src = src.replace('height="200" viewBox="0 0 288 200"', f'height="{H}" viewBox="0 0 288 {H}"').replace('height="199" rx="14"', f'height="{H - 1}" rx="14"')
+    return src, H
+
+
+# ---------------------------------------------------------------- now: Maximem, two balanced columns
+def maximem_split():
+    H = 168
+    body = (f'<rect x=".5" y=".5" width="879" height="{H - 1}" rx="16" fill="{PANEL}" stroke="{LINE}"></rect>'
+            f'<ellipse cx="660" cy="{H / 2:g}" rx="300" ry="{H:g}" fill="url(#rEm)" opacity=".5"></ellipse>'
+            f'<circle cx="46" cy="42" r="4" fill="{GREEN}" filter="url(#fGlow)"></circle>'
+            f'<text class="jb" x="60" y="46" font-size="12" letter-spacing="4" fill="{GREEN}">NOW · BUILDING</text>'
+            f'<text class="sg" x="40" y="100" font-size="46" font-weight="700" fill="{INK}" letter-spacing="-1">Maximem <tspan fill="{GREEN}">AI</tspan></text>'
+            f'<text class="cg" x="40" y="136" font-size="27" font-weight="600" fill="{GOLD}">Founding Engineer</text>'
+            f'<path d="M452 30 V{H - 30}" stroke="{LINE}"></path>'
+            f'<text class="sg" x="484" y="62" font-size="18" fill="{INK}">AI infrastructure and memory</text>'
+            f'<text class="sg" x="484" y="88" font-size="18" fill="{INK}">systems for AI agents.</text>'
+            f'<text class="sg" x="484" y="116" font-size="15" fill="{MUTED}">The layer that lets agents remember.</text>'
+            f'<text class="jb" x="484" y="142" font-size="13" fill="{GREEN}">maximem.ai ↗</text>')
+    return (f'<svg {NS} width="880" height="{H}" viewBox="0 0 880 {H}" role="img" '
+            f'aria-label="Now building: Maximem AI, Founding Engineer. AI infrastructure and memory systems for AI agents.">{body}</svg>'), H

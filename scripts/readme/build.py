@@ -249,8 +249,9 @@ def build_images(stats):
         a, end = head_attrs(svg)
         return f'<svg x="{x}" y="0" width="{a["width"]}" height="{a["height"]}" viewBox="{a["viewBox"]}">{svg[end:-6]}</svg>', float(a["width"]), float(a["height"])
 
-    s, w, h = nested("hero", 0, 0)
-    add("hero", w, h, s, "Anish Yadav. Designer by instinct. Engineer by curiosity. Founding Engineer at Maximem AI, designer, builder.")
+    svg, h = compact.hero_text(measure)
+    s, w, _ = put("h", svg)
+    add("hero", W, h, s, "Anish Yadav. Designer by instinct. Engineer by curiosity. Founding Engineer at Maximem AI, designer, builder.")
 
     bounds = [0.0] + [sx + NAV_SEP_W + 9 for sx in NAV_SEPS] + [float(W)]
     for i, (a, t, x, tw) in enumerate(NAV):
@@ -263,17 +264,15 @@ def build_images(stats):
         add(f"nav-{a}", x1 - x0, NAV_H, body, t)
 
     # identity: the three aspect cards, straight under the hero
-    def plain(svg):                       # cards without the illustration and the green top edge
-        svg = re.sub(r'<rect x="24" y="0" width="\d+" height="2" fill="#B6F36A"></rect>', "", svg)
-        cut = svg.rindex("</text>") + len("</text>")
-        return svg[:cut] + "</svg>"
     parts = []
     for i, x in enumerate((0, 296, 592)):
-        s, w, h = nested(f"aspect-{i + 1}", x, 0, plain); parts.append(s)
-    add("identity", W, 200, "".join(parts), "Designer, Engineer, Experimenter.")
+        svg, ih = compact.aspect_tight(read_src(f"aspect-{i + 1}"))
+        a, end = head_attrs(svg)
+        parts.append(f'<svg x="{x}" y="0" width="288" height="{ih}" viewBox="0 0 288 {ih}">{svg[end:-6]}</svg>')
+    add("identity", W, ih, "".join(parts), "Designer, Engineer, Experimenter.")
 
     # now: Maximem
-    s, h = compact.maximem_card(read_src("maximem"), measure)
+    s, h = compact.maximem_split()
     b, _, _ = put("m", s)
     add("maximem", W, h, b, "Now building: Maximem AI. Founding Engineer. AI infrastructure and memory systems for AI agents. maximem.ai")
 
