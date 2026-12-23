@@ -243,14 +243,13 @@ def hero_text(measure):
             x += run_w(k, sz, w, t, ls)
         return out
 
-    body = centred(50, [("jb", 11, 400, MUTED, "// FILE: ", 3, 0), ("jb", 11, 400, GOLD, "anish.codex", 3, 0)])
-    body += centred(114, [("sg", 50, 700, INK, "ANISH", 2, 0), ("sg", 50, 700, GREEN, "YADAV", 2, 22)])
+    body = centred(82, [("sg", 50, 700, INK, "ANISH", 2, 0), ("sg", 50, 700, GREEN, "YADAV", 2, 22)])
     tag = [("cg", 62, 600, GOLD, "designer", 0, 0), ("sg", 20, 400, MUTED, "by instinct.", 0, 12),
            ("sg", 46, 700, GREEN, "engineer", -1, 40), ("sg", 20, 400, MUTED, "by curiosity.", 0, 12)]
     if sum(run_w(k, sz, w, t, ls) + dx for k, sz, w, _, t, ls, dx in tag) <= 780:
-        body += centred(190, tag); y = 222
+        body += centred(158, tag); y = 190
     else:
-        body += centred(176, tag[:2]) + centred(228, [tag[2][:6] + (0,), tag[3]]); y = 250
+        body += centred(144, tag[:2]) + centred(196, [tag[2][:6] + (0,), tag[3]]); y = 218
     body += f'<rect x="{C - 220}" y="{y}" width="440" height="2" fill="url(#gBif)"></rect>'
     body += centred(y + 32, [("jb", 12, 400, INK, "FOUNDING ENGINEER @ ", 2, 0), ("jb", 12, 400, GREEN, "MAXIMEM AI", 2, 0),
                              ("jb", 12, 400, INK, "· DESIGNER · BUILDER", 2, mono_w(" ", 12, 2))])
