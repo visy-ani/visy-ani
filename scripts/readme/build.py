@@ -37,13 +37,19 @@ CFG = json.loads((HERE / "config.json").read_text())
 FILE = {}                      # image name -> content-hashed file stem (filled in main); busts GitHub's image cache
 sys.path.insert(0, str(HERE))
 import blocks
+import compact
 
 # ---------------------------------------------------------------- measured HTML layout (nav + footer links)
 # The design draws these two rows as HTML, so they were measured in Chrome (x relative to the 880px column).
-NAV = [("identity", 120.188, 65.609), ("now", 233.625, 24.609), ("work", 306.063, 32.813),
-       ("arsenal", 386.703, 57.406), ("codex", 491.938, 41.0), ("experiments", 580.766, 90.203),
-       ("proof", 718.797, 41.0)]
-NAV_SEPS = [203.797, 276.234, 356.875, 462.109, 550.938, 688.969]   # x of each rune separator
+NAV_ITEMS = [("now", "now"), ("work", "work"), ("arsenal", "arsenal"), ("writing", "writing"),
+             ("opensource", "open source"), ("proof", "proof")]          # (anchor, shown)
+_NAV_W = [8.2 * len(t) for _, t in NAV_ITEMS]
+_NAV_SPAN = sum(_NAV_W) + (len(NAV_ITEMS) - 1) * (18 + 11.828 + 18)
+NAV, NAV_SEPS, _x = [], [], (880 - _NAV_SPAN) / 2
+for (a, t), w in zip(NAV_ITEMS, _NAV_W):
+    NAV.append((a, t, _x, w)); _x += w
+    if len(NAV) < len(NAV_ITEMS):
+        NAV_SEPS.append(_x + 18); _x += 18 + 11.828 + 18
 NAV_SEP_W, NAV_BASELINE, NAV_H = 11.828, 22, 36
 FOOT = [("maximem", 283.984, 82.0), ("linkedin", 387.984, 65.609),
         ("medium", 475.594, 49.203), ("devto", 546.797, 49.203)]
@@ -209,9 +215,10 @@ def proof_block(stats):
     # stat cards
     svg = svg.replace('>[ N ]</text><text class="jb" x="24" y="112" font-size="10" fill="#858D88">auto-generated · 12 months',
                       f'>{stats["total"]:,}</text><text class="jb" x="24" y="112" font-size="10" fill="#858D88">auto-generated · 12 months')
-    n = streak(stats["days"])
+    active = sum(1 for d in stats["days"][-365:] if d["contributionCount"] > 0)
+    svg = svg.replace(">CURRENT STREAK<", ">ACTIVE DAYS<")
     svg = svg.replace('>[ N ]<tspan font-size="20" fill="#858D88"> days</tspan>',
-                      f'>{n}<tspan font-size="20" fill="#858D88"> {"day" if n == 1 else "days"}</tspan>')
+                      f'>{active}<tspan font-size="20" fill="#858D88"> / 365</tspan>')
     # language bars: same 220px track the design uses, split by share of the top three
     top = stats["languages"]
     tot = sum(s for _, s in top) or 1
@@ -230,103 +237,101 @@ def proof_block(stats):
 
 # ================================================================ compose the section images
 def build_images(stats):
-    """Returns {name: (svg_with_live_text, label)}"""
+    """Returns {name: (svg_with_live_text, label)}. Half-length layout: one image per row or tile."""
     imgs = {}
 
-    def add(name, w, h, body, label, pad=None):
+    def add(name, w, h, body, label, pad=ROW_PAD):
         # GitHub lays images out on text lines, which leaves ~6px below each one; a transparent pad
-        # brings the gap to the design's 14px (8px between rows of the project grid).
-        if pad is None:
-            pad = 0 if name.startswith("foot-") else GRID_PAD if name in ("work-1", "work-2", "work-3", "work-4") else ROW_PAD
+        # brings the gap to the design's 14px (8px between rows of a grid).
         imgs[name] = (wrap(w, h + pad, body, label), label)
+
+    def put(name, svg, x=0):
+        a, end = head_attrs(svg)
+        return f'<svg x="{x}" y="0" width="{a["width"]}" height="{a["height"]}" viewBox="{a["viewBox"]}">{svg[end:-6]}</svg>', float(a["width"]), float(a["height"])
 
     s, w, h = nested("hero", 0, 0)
     add("hero", w, h, s, "Anish Yadav. Designer by instinct. Engineer by curiosity. Founding Engineer at Maximem AI, designer, builder.")
 
-    # nav: seven slices, one per link (each slice carries its trailing rune and its piece of the border lines)
     bounds = [0.0] + [sx + NAV_SEP_W + 9 for sx in NAV_SEPS] + [float(W)]
-    for i, (name, x, tw) in enumerate(NAV):
+    for i, (a, t, x, tw) in enumerate(NAV):
         x0, x1 = bounds[i], bounds[i + 1]
         body = (f'<rect x="0" y="0" width="{x1 - x0:g}" height="1" fill="#29332D"/>'
                 f'<rect x="0" y="{NAV_H - 1}" width="{x1 - x0:g}" height="1" fill="#29332D"/>'
-                f'<text class="jb" x="{x - x0:g}" y="{NAV_BASELINE}" font-size="12" letter-spacing="1" fill="#B6F36A">{name}</text>')
+                f'<text class="jb" x="{x - x0:g}" y="{NAV_BASELINE}" font-size="12" letter-spacing="1" fill="#B6F36A">{t}</text>')
         if i < len(NAV_SEPS):
             body += f'<text class="jb" x="{NAV_SEPS[i] - x0:g}" y="{NAV_BASELINE}" font-size="12" letter-spacing="1" fill="#D5AE62">ᛜ</text>'
-        add(f"nav-{name}", x1 - x0, NAV_H, body, name)
+        add(f"nav-{a}", x1 - x0, NAV_H, body, t)
 
-    # 01 identity: banner + three aspect cards
-    parts, y = [], 0
-    s, w, h = nested("banner-identity", 0, 0); parts.append(s)
+    # identity: the three aspect cards, straight under the hero
+    parts = []
     for i, x in enumerate((0, 296, 592)):
-        s, w, h = nested(f"aspect-{i + 1}", x, 48 + GAP); parts.append(s)
-    add("identity", W, 48 + GAP + 200, "".join(parts), "01 Identity. Designer, Engineer, Experimenter.")
+        s, w, h = nested(f"aspect-{i + 1}", x, 0); parts.append(s)
+    add("identity", W, 200, "".join(parts), "Designer, Engineer, Experimenter.")
 
-    s, w, h = nested("banner-now", 0, 0); add("now", W, h, s, "02 Currently building")
-    s, w, h = nested("maximem", 0, 0)
-    add("maximem", W, h, s, "Maximem AI. Founding Engineer. AI infrastructure and memory systems for AI agents. maximem.ai")
+    # now: Maximem
+    s, h = compact.maximem_card(read_src("maximem"), measure)
+    b, _, _ = put("m", s)
+    add("maximem", W, h, b, "Now building: Maximem AI. Founding Engineer. AI infrastructure and memory systems for AI agents. maximem.ai")
 
-    s, w, h = nested("banner-work", 0, 0); add("work", W, h, s, "03 Selected work")
-    for i in range(6):                                   # 2-column grid, 8px gutter baked into the canvases
-        x = 0 if i % 2 == 0 else 4
-        s, w, h = nested(f"card-{i + 1}", x, 0)
-        add(f"work-{i + 1}", 440, h, s, CFG["links"]["projects"][i]["title"])
+    # 01 work: six tiles, three per row
+    s, w, h = nested("banner-work", 0, 0); add("work", W, h, s, "01 Selected work")
+    tiles = compact.work_tiles(CFG["links"]["projects"], CFG["handle"], measure)
+    for i, (svg, h) in enumerate(tiles):
+        b, w, _ = put("t", svg, (0, 4, 4)[i % 3])
+        add(f"work-{i + 1}", (292, 296, 292)[i % 3], h, b, CFG["links"]["projects"][i]["title"], pad=GRID_PAD if i < 3 else ROW_PAD)
 
-    s1, _, _ = nested("banner-arsenal", 0, 0); s2, _, h2 = nested("arsenal", 0, 48 + GAP)
-    add("arsenal", W, 48 + GAP + h2, s1 + s2, "04 Engineering arsenal. Languages, front-end, backend and infra, AI and agents, design.")
-    s1, _, _ = nested("banner-codex", 0, 0); s2, _, h2 = nested("codex", 0, 48 + GAP)
-    add("codex", W, 48 + GAP + h2, s1 + s2, "05 The codex. Design the unknown. Memory is infrastructure. Fail gently, scale quietly. Build the impossible.")
+    # 02 arsenal
+    s1, _, _ = nested("banner-arsenal", 0, 0)
+    svg, h2 = compact.arsenal_panel(CFG["arsenal"], measure)
+    a, end = head_attrs(svg)
+    s2 = f'<svg x="0" y="{48 + GAP}" width="880" height="{h2}" viewBox="0 0 880 {h2}">{svg[end:-6]}</svg>'
+    add("arsenal", W, 48 + GAP + h2, s1 + s2, "02 Engineering arsenal. " + "; ".join(g["label"].title() for g in CFG["arsenal"]))
 
-    s, w, h = nested("banner-experiments", 0, 0); add("experiments", W, h, s, "06 Experiments")
-    for i, (cw, x) in enumerate(((292, 0), (296, 4), (292, 4))):
-        s, w, h = nested(f"exp-{i + 1}", x, 0)
-        add(f"exp-{i + 1}", cw, h, s, f"Experiment 0{i + 1}")
-
-    # 07 writing: banner + one full-width row per article (avatars embedded as data URIs)
-    s, w, h = nested("banner-writing", 0, 0); add("writing", W, h, s, "07 Writing")
+    # 03 writing: one slim row per article (avatars embedded as data URIs)
+    s, w, h = nested("banner-writing", 0, 0); add("writing", W, h, s, "03 Writing")
     for i, a in enumerate(CFG["articles"]):
         art = json.loads(json.dumps(a))
         for v in art["voices"]:
             f = HERE / "avatars" / f"{v['person'].get('avatar', '')}.jpg"
             v["person"]["avatar"] = base64.b64encode(f.read_bytes()).decode() if f.exists() else None
-        (SRC / f"article-{i + 1}.svg").write_text(blocks.article_row(i + 1, art, measure)[0], encoding="utf8")
-        s, w, h = nested(f"article-{i + 1}", 0, 0)
-        add(f"article-{i + 1}", W, h, s, a["title"])
+        svg, h = compact.article_slim(i + 1, art, measure)
+        b, _, _ = put("a", svg)
+        add(f"article-{i + 1}", W, h, b, a["title"])
 
-    # 08 open source: summary cards + one card per repo (odd count gets an "every merged PR" card)
+    # 04 open source: stats strip + three tiles per row, padded with an "every merged PR" tile
     shown, home_prs, home_label = os_view(stats)
-    s, w, h = nested("banner-opensource", 0, 0); add("opensource", W, h, s, "08 Open source")
-    (SRC / "os-summary.svg").write_text(blocks.os_summary_svg(sum(len(e["prs"]) for e in shown), len(shown),
-                                                              sum(e["stars"] for e in shown), home_prs, home_label), encoding="utf8")
-    s, w, h = nested("os-summary", 0, 0)
-    add("os-summary", W, h, s, "Merged pull requests, projects and combined stars")
-    for old in SRC.glob("os-card-*.svg"):
-        old.unlink()
-    cards = [blocks.os_card_svg(i + 1, e, measure) for i, e in enumerate(shown)]
-    if len(cards) % 2:
-        cards.append(blocks.os_more_svg(len(shown), CFG["handle"]))
-    last_row = len(cards) - 2
-    for i, svg in enumerate(cards):
-        (SRC / f"os-card-{i + 1}.svg").write_text(svg, encoding="utf8")
-        s, w, h = nested(f"os-card-{i + 1}", 0 if i % 2 == 0 else 4, 0)
-        add(f"os-{i + 1}", 440, h, s, shown[i]["repo"] if i < len(shown) else "Every merged PR",
-            pad=GRID_PAD if i < last_row else ROW_PAD)
+    s, w, h = nested("banner-opensource", 0, 0); add("opensource", W, h, s, "04 Open source")
+    svg, h = compact.os_strip(sum(len(e["prs"]) for e in shown), len(shown), sum(e["stars"] for e in shown),
+                              home_prs, home_label, sum(e["issues"] for e in shown))
+    b, _, _ = put("o", svg)
+    add("os-summary", W, h, b, "Merged pull requests, projects and combined stars")
+    tiles = [compact.os_tile(e, measure) for e in shown]
+    if len(tiles) % 3:
+        tiles.append(compact.os_all_tile(CFG["handle"]))
+    last = (len(tiles) - 1) // 3 * 3
+    for i, (svg, h) in enumerate(tiles):
+        b, _, _ = put("t", svg, (0, 4, 4)[i % 3])
+        add(f"os-{i + 1}", (292, 296, 292)[i % 3], h, b, shown[i]["repo"] if i < len(shown) else "Every merged PR",
+            pad=GRID_PAD if i < last else ROW_PAD)
 
-    # 09 proof + footer
+    # 05 proof + footer
     s1, _, _ = nested("banner-proof", 0, 0)
     p = proof_block(stats)
     a, end = head_attrs(p)
     s2 = f'<svg x="0" y="{48 + GAP}" width="{a["width"]}" height="{a["height"]}" viewBox="{a["viewBox"]}">{p[end:-6]}</svg>'
-    s3, _, h3 = nested("footer", 0, 48 + GAP + 330 + GAP)
-    add("proof", W, 48 + GAP + 330 + GAP + h3, s1 + s2 + s3, "09 Proof of work. Contribution graph, contributions, current streak, top languages. Chaos / creation. Anish Yadav, Bengaluru.")
+    fsvg, h3 = compact.footer_slim()
+    a, end = head_attrs(fsvg)
+    s3 = f'<svg x="0" y="{48 + GAP + 330 + GAP}" width="880" height="{h3}" viewBox="0 0 880 {h3}">{fsvg[end:-6]}</svg>'
+    add("proof", W, 48 + GAP + 330 + GAP + h3, s1 + s2 + s3, "05 Proof of work. Contribution graph, contributions, active days, top languages. Anish Yadav, Bengaluru.")
 
     # footer links: four slices
     ends = [x + w for _, x, w in FOOT]
     fb = [FOOT[0][1] - 11] + [(ends[i] + FOOT[i + 1][1]) / 2 for i in range(3)] + [ends[-1] + 11]
     for i, (name, x, tw) in enumerate(FOOT):
         x0, x1 = fb[i], fb[i + 1]
-        shown = {"maximem": "maximem.ai", "devto": "dev.to"}.get(name, name)
-        body = (f'<text class="jb" x="{x - x0:g}" y="{FOOT_BASELINE}" font-size="12" letter-spacing="1" fill="#B6F36A">{shown}</text>')
-        add(f"foot-{name}", x1 - x0, FOOT_H, body, name)
+        shown_ = {"maximem": "maximem.ai", "devto": "dev.to"}.get(name, name)
+        body = (f'<text class="jb" x="{x - x0:g}" y="{FOOT_BASELINE}" font-size="12" letter-spacing="1" fill="#B6F36A">{shown_}</text>')
+        add(f"foot-{name}", x1 - x0, FOOT_H, body, name, pad=0)
     return imgs
 
 
@@ -481,45 +486,40 @@ def readme():
     def link(href, tag):
         return f'<a href="{href}">{tag}</a>'
 
-    nav_w = {n: b - a for n, (a, b) in zip([n for n, *_ in NAV],
-                                           zip([0.0] + [sx + NAV_SEP_W + 9 for sx in NAV_SEPS], [sx + NAV_SEP_W + 9 for sx in NAV_SEPS] + [float(W)]))}
+    bounds = [0.0] + [sx + NAV_SEP_W + 9 for sx in NAV_SEPS] + [float(W)]
+    nav = "".join(link(f"#{a}", img(f"nav-{a}", bounds[i + 1] - bounds[i], t)) for i, (a, t, _, _) in enumerate(NAV))
     ends = [x + w for _, x, w in FOOT]
     fb = [FOOT[0][1] - 11] + [(ends[i] + FOOT[i + 1][1]) / 2 for i in range(3)] + [ends[-1] + 11]
-    anchors = "identity now work arsenal codex experiments proof".split()   # nav keeps the original 7 entries
-    ex = [i for i in range(3)]
+    tw = (292, 296, 292)
 
     def project(i):
         p = L["projects"][i]
-        tag = img(f"work-{i + 1}", 440, p["title"] + (" (private)" if p.get("private") else ""))
+        tag = img(f"work-{i + 1}", tw[i % 3], p["title"] + (" (private)" if p.get("private") else ""))
         return tag if p.get("private") else link(f"https://github.com/{CFG['handle']}/{p['repo']}", tag)
 
-    work = [project(i) for i in range(6)]
+    work = [project(i) for i in range(len(L["projects"]))]
+    work_rows = ["".join(work[i:i + 3]) for i in range(0, len(work), 3)]
+    art = [link(CFG["articles"][i]["url"], img(f"article-{i + 1}", W, CFG["articles"][i]["title"])) for i in range(len(CFG["articles"]))]
     shown, _, _ = os_view(STATS)
-    os_cards = [link(os_link(e), img(f"os-{i + 1}", 440, e["repo"])) for i, e in enumerate(shown)]
-    if len(os_cards) % 2:
-        os_cards.append(link(ALL_MERGED.format(h=CFG["handle"]), img(f"os-{len(os_cards) + 1}", 440, "Every merged PR")))
-    os_rows = [os_cards[i] + os_cards[i + 1] for i in range(0, len(os_cards), 2)]
-    exp = "".join(link(L["experiments"][i]["url"], img(f"exp-{i + 1}", (292, 296, 292)[i], f"Experiment 0{i + 1}")) for i in ex)
-    art = "<br>\n  ".join(link(CFG["articles"][i]["url"], img(f"article-{i + 1}", W, CFG["articles"][i]["title"])) for i in range(3))
+    os_t = [link(os_link(e), img(f"os-{i + 1}", tw[i % 3], e["repo"])) for i, e in enumerate(shown)]
+    if len(os_t) % 3:
+        os_t.append(link(ALL_MERGED.format(h=CFG["handle"]), img(f"os-{len(os_t) + 1}", tw[len(os_t) % 3], "Every merged PR")))
+    os_rows = ["".join(os_t[i:i + 3]) for i in range(0, len(os_t), 3)]
     foot = "".join(link(L[n], img(f"foot-{n}", fb[i + 1] - fb[i], n)) for i, (n, *_) in enumerate(FOOT))
     lines = [
         img("hero", alt="Anish Yadav. Designer by instinct. Engineer by curiosity. Founding Engineer at Maximem AI."),
-        "".join(link(f"#{n}", img(f"nav-{n}", nav_w[n], n)) for n in anchors),
-        '<a name="identity"></a>' + img("identity", alt="01 Identity. Designer, Engineer, Experimenter."),
-        '<a name="now"></a>' + img("now", alt="02 Currently building"),
-        link(L["maximem"], img("maximem", alt="Maximem AI. Founding Engineer. maximem.ai")),
-        '<a name="work"></a>' + img("work", alt="03 Selected work"),
-        work[0] + work[1], work[2] + work[3], work[4] + work[5],
-        '<a name="arsenal"></a>' + img("arsenal", alt="04 Engineering arsenal"),
-        '<a name="codex"></a>' + img("codex", alt="05 The codex"),
-        '<a name="experiments"></a>' + img("experiments", alt="06 Experiments"),
-        exp,
-        '<a name="writing"></a>' + img("writing", alt="07 Writing"),
-        art,
-        '<a name="opensource"></a>' + img("opensource", alt="08 Open source"),
+        nav,
+        img("identity", alt="Designer, Engineer, Experimenter."),
+        '<a name="now"></a>' + link(L["maximem"], img("maximem", alt="Now building: Maximem AI. Founding Engineer. maximem.ai")),
+        '<a name="work"></a>' + img("work", alt="01 Selected work"),
+        *work_rows,
+        '<a name="arsenal"></a>' + img("arsenal", alt="02 Engineering arsenal"),
+        '<a name="writing"></a>' + img("writing", alt="03 Writing"),
+        *art,
+        '<a name="opensource"></a>' + img("opensource", alt="04 Open source"),
         link(ALL_MERGED.format(h=CFG["handle"]), img("os-summary", alt="Merged pull requests in other codebases")),
         *os_rows,
-        '<a name="proof"></a>' + img("proof", alt="09 Proof of work"),
+        '<a name="proof"></a>' + img("proof", alt="05 Proof of work"),
         foot,
     ]
     return '<p align="center">\n  ' + "<br>\n  ".join(lines) + "\n</p>\n"
@@ -527,12 +527,11 @@ def readme():
 
 # ================================================================ main
 def write_blocks():
-    for i, p in enumerate(CFG["links"]["projects"]):
-        (SRC / f"card-{i + 1}.svg").write_text(blocks.card_svg(i + 1, p, CFG["handle"]), encoding="utf8")
-    (SRC / "arsenal.svg").write_text(blocks.arsenal_svg(CFG["arsenal"]), encoding="utf8")
-    (SRC / "banner-writing.svg").write_text(blocks.banner_svg("07", "WRITING", "ᚹ", 36 + 12 * 11.8 + 1.4), encoding="utf8")
-    (SRC / "banner-opensource.svg").write_text(blocks.banner_svg("08", "OPEN SOURCE", "ᚷ", 36 + 16 * 11.8 + 1.4), encoding="utf8")
-    (SRC / "banner-proof.svg").write_text(blocks.banner_svg("09", "PROOF OF WORK", "ᛞ", 256), encoding="utf8")
+    for num, label, rune, name in (("01", "SELECTED WORK", "ᚦ", "work"), ("02", "ENGINEERING ARSENAL", "ᚱ", "arsenal"),
+                                   ("03", "WRITING", "ᚹ", "writing"), ("04", "OPEN SOURCE", "ᚷ", "opensource"),
+                                   ("05", "PROOF OF WORK", "ᛞ", "proof")):
+        txt = f"{num} · {label}"
+        (SRC / f"banner-{name}.svg").write_text(blocks.banner_svg(num, label, rune, 36 + len(txt) * 11.8 + 1.4), encoding="utf8")
 
 
 def main():

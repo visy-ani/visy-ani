@@ -1,0 +1,235 @@
+"""Compact blocks for the half-length README. Same palette, fonts and frames as the Loki Codex design.
+
+Every function returns (svg_with_live_text, height). Text is outlined later by build.py.
+"""
+import math, re
+
+from blocks import esc, wrap_text, short_num, initials, GREEN, GOLD
+
+INK, MUTED, LINE, PANEL, CHIP = "#E8ECE7", "#858D88", "#29332D", "#101715", "#151D19"
+NS = 'xmlns="http://www.w3.org/2000/svg"'
+
+
+def mono_w(text, size, ls=0):
+    return len(text) * (0.6 * size + ls)
+
+
+def clip(measure, kind, size, weight, text, width):
+    if measure(kind, size, weight, text) <= width:
+        return text
+    while text and measure(kind, size, weight, text + "\u2026") > width:
+        text = text[:-1]
+    return text.rstrip(" ,.:;-") + "\u2026"
+
+
+def fit_size(measure, kind, size, weight, text, width, floor):
+    while size > floor and measure(kind, size, weight, text) > width:
+        size -= 0.5
+    return size
+
+
+def arrow(cx, cy, r=13, color=GREEN):
+    d = r * 0.4
+    return (f'<circle cx="{cx:g}" cy="{cy:g}" r="{r}" fill="{CHIP}" stroke="{color}"></circle>'
+            f'<path d="M{cx - d:g} {cy + d:g} L{cx + d:g} {cy - d:g} M{cx - d + 4:g} {cy - d:g} H{cx + d:g} V{cy - d + 4:g}" '
+            f'fill="none" stroke="{color}" stroke-width="1.5" stroke-linecap="round"></path>')
+
+
+# ---------------------------------------------------------------- now: Maximem, one compact card
+def maximem_card(src_svg, measure):
+    """Keeps the source card's tree graphic, scaled into the right side; text tightened on the left."""
+    art = src_svg[src_svg.index('<ellipse cx="660" cy="298"'):src_svg.rindex("</svg>")]
+    H = 188
+    line2 = "The layer that lets agents remember."
+    x2 = 40 + measure("sg", 15, 400, line2) + 14
+    body = (f'<defs><clipPath id="cMx"><rect x=".5" y=".5" width="879" height="{H - 1}" rx="16"></rect></clipPath></defs>'
+            f'<rect x=".5" y=".5" width="879" height="{H - 1}" rx="16" fill="{PANEL}" stroke="{LINE}"></rect>'
+            f'<g clip-path="url(#cMx)"><g transform="translate(340,-14) scale(.6)"><ellipse cx="660" cy="160" rx="260" ry="170" fill="url(#rEm)"></ellipse>{art}</g></g>'
+            f'<rect x="40" y="0" width="90" height="2" fill="{GREEN}"></rect>'
+            f'<circle cx="46" cy="38" r="4" fill="{GREEN}" filter="url(#fGlow)"></circle>'
+            f'<text class="jb" x="60" y="42" font-size="12" letter-spacing="4" fill="{GREEN}">NOW · BUILDING</text>'
+            f'<text class="sg" x="40" y="92" font-size="44" font-weight="700" fill="{INK}" letter-spacing="-1">Maximem <tspan fill="{GREEN}">AI</tspan></text>'
+            f'<text class="cg" x="40" y="126" font-size="26" font-weight="600" fill="{GOLD}">Founding Engineer</text>'
+            f'<text class="sg" x="40" y="154" font-size="15" fill="{INK}">AI infrastructure and memory systems for AI agents.</text>'
+            f'<text class="sg" x="40" y="174" font-size="15" fill="{MUTED}">{line2}</text>'
+            f'<text class="jb" x="{x2:g}" y="174" font-size="13" fill="{GREEN}">maximem.ai ↗</text>')
+    return (f'<svg {NS} width="880" height="{H}" viewBox="0 0 880 {H}" role="img" '
+            f'aria-label="Now building: Maximem AI, Founding Engineer. AI infrastructure and memory systems for AI agents.">{body}</svg>'), H
+
+
+# ---------------------------------------------------------------- work: three tiles per row
+def work_tiles(projects, handle, measure):
+    """Six 288-wide tiles, one height for all. Returns [(svg, height)]."""
+    inner = 244
+    built = []
+    for n, p in enumerate(projects, 1):
+        size = fit_size(measure, "sg", 19, 700, p["title"], 200, 15)
+        lines = wrap_text(" ".join(p["lines"]), inner, measure, "sg", 12.5)
+        tags, x = [], 22
+        for t in p["tags"]:
+            w = math.ceil(mono_w(t, 9.5, 1) + 14)
+            if x + w > 22 + inner:
+                break
+            tags.append((x, w, t)); x += w + 6
+        built.append((n, p, size, lines, tags))
+    H = max(86 + 18 * len(l) + 34 for _, _, _, l, _ in built)
+    out = []
+    for n, p, size, lines, tags in built:
+        private = p.get("private", False)
+        ty = H - 34
+        body = (f'<rect x=".5" y=".5" width="287" height="{H - 1}" rx="14" fill="{PANEL}" stroke="{LINE}"></rect>'
+                f'<rect x="22" y="0" width="44" height="2" fill="{GREEN}"></rect>'
+                f'<path d="M276 {H} C 244 {H} 226 {H - 34} 234 {H - 62}" fill="none" stroke="{GOLD}" stroke-opacity=".22" stroke-width="2"></path>'
+                f'<text class="jb" x="22" y="32" font-size="11" letter-spacing="2" fill="{GOLD}">{n:02d}{"  ·  PRIVATE" if private else ""}</text>'
+                + ("" if private else arrow(260, 30))
+                + f'<text class="sg" x="22" y="64" font-size="{size:g}" font-weight="700" fill="{INK}">{esc(p["title"])}</text>'
+                + "".join(f'<text class="sg" x="22" y="{88 + 18 * i}" font-size="12.5" fill="{MUTED}">{esc(l)}</text>' for i, l in enumerate(lines))
+                + '<g class="jb" font-size="9.5" letter-spacing="1" fill="' + GREEN + '">'
+                + "".join(f'<rect x="{x}" y="{ty}" width="{w}" height="20" rx="5" fill="none" stroke="#1E5B40"></rect><text x="{x + 7}" y="{ty + 14}">{esc(t)}</text>' for x, w, t in tags)
+                + "</g>")
+        label = f'{p["title"]}. {" ".join(p["lines"])} {", ".join(p["tags"]).title()}.'
+        out.append((f'<svg {NS} width="288" height="{H}" viewBox="0 0 288 {H}" role="img" aria-label="{esc(label)}">{body}</svg>', H))
+    return out
+
+
+# ---------------------------------------------------------------- arsenal: two columns of labelled lines
+def arsenal_panel(groups, measure):
+    colw, top_pad, gap = 392, 30, 16
+    blocks_ = []
+    for g in groups:
+        color = GOLD if g.get("accent") == "gold" else GREEN
+        lines = wrap_text("  ·  ".join(n for _, n in g["items"]), colw, measure, "sg", 13.5)
+        blocks_.append((g["label"], color, lines, 20 + 20 * len(lines)))
+    cols, heights = [[], []], [0, 0]
+    for b in blocks_:                                   # keep config order, fill the shorter column
+        i = 0 if heights[0] <= heights[1] else 1
+        cols[i].append(b); heights[i] += b[3] + gap
+    H = max(heights) - gap + 2 * top_pad - 6
+    body = f'<rect x=".5" y=".5" width="879" height="{H - 1}" rx="14" fill="{PANEL}" stroke="{LINE}"></rect>'
+    body += f'<path d="M440 24 V{H - 24}" stroke="{LINE}" stroke-opacity=".7"></path>'
+    for ci, col in enumerate(cols):
+        x, y = (28, 468)[ci], top_pad
+        for k, (label, color, lines, h) in enumerate(col):
+            body += f'<text class="jb" x="{x}" y="{y + 6}" font-size="10.5" letter-spacing="3" fill="{color}">{esc(label)}</text>'
+            body += "".join(f'<text class="sg" x="{x}" y="{y + 28 + 20 * i}" font-size="13.5" fill="{INK}">{esc(l)}</text>' for i, l in enumerate(lines))
+            y += h + gap
+            if k < len(col) - 1:
+                body += f'<path d="M{x} {y - gap / 2 - 2:g} H{x + colw}" stroke="{LINE}" stroke-opacity=".7"></path>'
+    names = "; ".join(f'{g["label"].title()}: {", ".join(n for _, n in g["items"])}' for g in groups)
+    return f'<svg {NS} width="880" height="{H}" viewBox="0 0 880 {H}" role="img" aria-label="{esc("Tech stack. " + names)}">{body}</svg>', H
+
+
+# ---------------------------------------------------------------- writing: one slim row per article
+def article_slim(n, a, measure):
+    H, divx, rx = 118, 372, 396
+    title = wrap_text(a["title"], 312, measure, "sg", 18, 700)[:2]
+    claps = f'{a["claps"]} CLAPS' if a.get("claps") is not None else ""
+    body = (f'<rect x=".5" y=".5" width="879" height="{H - 1}" rx="14" fill="{PANEL}" stroke="{LINE}"></rect>'
+            f'<rect x="24" y="0" width="44" height="2" fill="{GREEN}"></rect>'
+            f'<text class="jb" x="24" y="34" font-size="11" letter-spacing="2" fill="{GOLD}">W·{n:02d}</text>')
+    if claps:
+        w = math.ceil(mono_w(claps, 9.5, 1) + 14)
+        body += (f'<g class="jb" font-size="9.5" letter-spacing="1" fill="{GREEN}"><rect x="68" y="20" width="{w}" height="20" rx="5" fill="none" stroke="#1E5B40"></rect>'
+                 f'<text x="75" y="34">{claps}</text></g>')
+    body += "".join(f'<text class="sg" x="24" y="{66 + 23 * i}" font-size="18" font-weight="700" fill="{INK}">{esc(l)}</text>' for i, l in enumerate(title))
+    body += f'<path d="M{divx} 22 V{H - 22}" stroke="{LINE}"></path>'
+    defs = ""
+    v = a["voices"][0]
+    p = v["person"]
+    kind = "COMMENT" if v["kind"] == "comment" else "CLAPPED BY"
+    body += f'<text class="jb" x="{rx}" y="34" font-size="9" letter-spacing="2" fill="{GOLD}">{kind}</text>'
+    if v["kind"] == "comment":
+        q = "\u201c" + v["quote"] + "\u201d"
+        qs = fit_size(measure, "cg", 21, 500, q, 820 - rx, 15)
+        q = clip(measure, "cg", qs, 500, q, 820 - rx)
+        body += f'<text class="cg" x="{rx}" y="62" font-size="{qs:g}" font-weight="500" fill="{INK}">{esc(q)}</text>'
+        R, cy = 13, 88
+    else:
+        R, cy = 17, 72
+    cx = rx + R
+    ring = GOLD if v["kind"] == "clapped" else GREEN
+    if p.get("avatar"):
+        defs = f'<clipPath id="as{n}"><circle cx="{cx}" cy="{cy}" r="{R}"></circle></clipPath>'
+        body += (f'<image x="{cx - R}" y="{cy - R}" width="{2 * R}" height="{2 * R}" preserveAspectRatio="xMidYMid slice" clip-path="url(#as{n})" href="data:image/jpeg;base64,{p["avatar"]}"></image>'
+                 f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="none" stroke="{ring}" stroke-width="1.5"></circle>')
+    else:
+        body += (f'<circle cx="{cx}" cy="{cy}" r="{R}" fill="{CHIP}" stroke="{ring}"></circle>'
+                 f'<text class="jb" x="{cx}" y="{cy + 4}" font-size="10" font-weight="700" fill="{ring}" text-anchor="middle">{esc(initials(p["name"]))}</text>')
+    nx = cx + R + 10
+    stats = [s.lstrip("*") for s in p.get("stats", [])]
+    gold = any(s.startswith("*") for s in p.get("stats", []))
+    if v["kind"] == "comment":
+        body += f'<text class="sg" x="{nx}" y="{cy - 2}" font-size="13.5" font-weight="600" fill="{INK}">{esc(p["name"])}</text>'
+        st = clip(measure, "sg", 11.5, 400, "  ·  ".join(stats), 850 - nx)
+        body += f'<text class="sg" x="{nx}" y="{cy + 14}" font-size="11.5" fill="{GOLD if gold else MUTED}">{esc(st)}</text>'
+    else:
+        body += f'<text class="sg" x="{nx}" y="{cy - 2}" font-size="14.5" font-weight="600" fill="{INK}">{esc(p["name"])}</text>'
+        body += f'<text class="sg" x="{nx}" y="{cy + 15}" font-size="12" fill="{GOLD if gold else MUTED}">{esc("  ·  ".join(stats))}</text>'
+    body += arrow(840, 32)
+    said = f'Comment from {p["name"]}: {v["quote"]}.' if v["kind"] == "comment" else f'Clapped by {p["name"]}.'
+    label = f'{a["title"]}. ' + (f'{a["claps"]} claps. ' if claps else "") + said
+    return f'<svg {NS} width="880" height="{H}" viewBox="0 0 880 {H}" role="img" aria-label="{esc(label)}"><defs>{defs}</defs>{body}</svg>', H
+
+
+# ---------------------------------------------------------------- open source: one stats strip + three tiles per row
+def os_strip(prs, repos, stars, home_prs, home_label, issues):
+    H = 72
+    cells = [(str(prs), "MERGED PRS", GREEN), (str(repos), "PROJECTS", GOLD),
+             (short_num(stars), "COMBINED STARS", INK)]
+    if issues:
+        cells.append((str(issues), "ISSUES FIXED", INK))
+    if home_prs:
+        cells.append((f"+{home_prs}", f"AT {home_label.upper()}", MUTED))
+    cw = 880 / len(cells)
+    body = f'<rect x=".5" y=".5" width="879" height="{H - 1}" rx="14" fill="{PANEL}" stroke="{LINE}"></rect>'
+    for i, (num, label, color) in enumerate(cells):
+        x = 24 + cw * i
+        if i:
+            body += f'<path d="M{cw * i:g} 18 V{H - 18}" stroke="{LINE}"></path>'
+        body += (f'<text class="sg" x="{x:g}" y="38" font-size="28" font-weight="700" fill="{color}">{esc(num)}</text>'
+                 f'<text class="jb" x="{x:g}" y="56" font-size="9.5" letter-spacing="2" fill="{MUTED}">{esc(label)}</text>')
+    label = f"{prs} pull requests merged into {repos} public projects with {short_num(stars)} combined stars."
+    return f'<svg {NS} width="880" height="{H}" viewBox="0 0 880 {H}" role="img" aria-label="{esc(label)}">{body}</svg>', H
+
+
+def os_tile(r, measure):
+    H = 72
+    owner, name = r["repo"].split("/", 1)
+    if name.lower() in ("docs", "documentation", "website", "site", "examples", "cookbook", "awesome"):
+        name = f"{owner}/{name}"
+    stars = f'{short_num(r["stars"])} STARS' if r["stars"] else ""
+    sw = mono_w(stars, 9.5, 1)
+    size = fit_size(measure, "sg", 15, 700, name, 244 - sw - 10, 11)
+    first = (r["prs"] or r["issue_list"])[0]
+    count = (f'{len(r["prs"])} MERGED' if len(r["prs"]) > 1 else "MERGED") if r["prs"] else "ISSUE FIXED"
+    if r["prs"] and r["issues"]:
+        count += f' +{r["issues"]} ISSUE' + ("S" if r["issues"] > 1 else "")
+    cwid = mono_w(count, 9.5, 1)
+    title = clip(measure, "sg", 12, 400, f'#{first["number"]} {first["title"]}', 248 - cwid - 8)
+    body = (f'<rect x=".5" y=".5" width="287" height="{H - 1}" rx="12" fill="{PANEL}" stroke="{LINE}"></rect>'
+            f'<rect x="18" y="0" width="30" height="2" fill="{GREEN}"></rect>'
+            f'<text class="sg" x="18" y="31" font-size="{size:g}" font-weight="700" fill="{INK}">{esc(name)}</text>'
+            f'<text class="jb" x="270" y="30" font-size="9.5" letter-spacing="1" fill="{GOLD}" text-anchor="end">{stars}</text>'
+            f'<text class="jb" x="18" y="53" font-size="9.5" letter-spacing="1" fill="{GREEN}">{count}</text>'
+            f'<text class="sg" x="{18 + cwid + 8:g}" y="53" font-size="12" fill="{MUTED}">{esc(title)}</text>')
+    label = f'{r["repo"]}. {count.title()}. {first["title"]}.'
+    return f'<svg {NS} width="288" height="{H}" viewBox="0 0 288 {H}" role="img" aria-label="{esc(label)}">{body}</svg>', H
+
+
+def os_all_tile(handle):
+    H = 72
+    body = (f'<rect x=".5" y=".5" width="287" height="{H - 1}" rx="12" fill="#0D1311" stroke="{LINE}" stroke-dasharray="4 4"></rect>'
+            f'<rect x="18" y="0" width="30" height="2" fill="{GOLD}"></rect>'
+            f'<text class="sg" x="18" y="31" font-size="15" font-weight="700" fill="{INK}">Every merged PR</text>'
+            f'<text class="jb" x="18" y="53" font-size="9.5" letter-spacing="1" fill="{MUTED}">LIVE LIST ON GITHUB</text>' + arrow(256, 36, 12, GOLD))
+    return f'<svg {NS} width="288" height="{H}" viewBox="0 0 288 {H}" role="img" aria-label="Every merged pull request, live on GitHub.">{body}</svg>', H
+
+
+# ---------------------------------------------------------------- footer, shorter
+def footer_slim():
+    H = 74
+    body = (f'<rect x="0" y="14" width="880" height="2" fill="url(#gBif)"></rect>'
+            f'<path d="M440 6 l9 9 l-9 9 l-9 -9 z" fill="#080B0D" stroke="{GOLD}" stroke-width="1.5"></path>'
+            f'<text class="rn" x="440" y="52" font-size="24" letter-spacing="12" text-anchor="middle" fill="{GOLD}">ᛚᛟᚲᛁ</text>'
+            f'<text class="jb" x="440" y="70" font-size="10.5" letter-spacing="4" text-anchor="middle" fill="{MUTED}">CHAOS / CREATION  ·  ANISH YADAV  ·  BENGALURU</text>')
+    return f'<svg {NS} width="880" height="{H}" viewBox="0 0 880 {H}" role="img" aria-label="Chaos slash creation. Anish Yadav, Bengaluru.">{body}</svg>', H
