@@ -1,42 +1,7 @@
 {
- "fetched": "2026-12-26",
- "total": 7806,
+ "fetched": "2026-12-27",
+ "total": 7817,
  "days": [
-  {
-   "date": "2025-12-21",
-   "contributionCount": 2,
-   "contributionLevel": "FIRST_QUARTILE"
-  },
-  {
-   "date": "2025-12-22",
-   "contributionCount": 26,
-   "contributionLevel": "FIRST_QUARTILE"
-  },
-  {
-   "date": "2025-12-23",
-   "contributionCount": 10,
-   "contributionLevel": "FIRST_QUARTILE"
-  },
-  {
-   "date": "2025-12-24",
-   "contributionCount": 39,
-   "contributionLevel": "SECOND_QUARTILE"
-  },
-  {
-   "date": "2025-12-25",
-   "contributionCount": 52,
-   "contributionLevel": "SECOND_QUARTILE"
-  },
-  {
-   "date": "2025-12-26",
-   "contributionCount": 35,
-   "contributionLevel": "FIRST_QUARTILE"
-  },
-  {
-   "date": "2025-12-27",
-   "contributionCount": 54,
-   "contributionLevel": "SECOND_QUARTILE"
-  },
   {
    "date": "2025-12-28",
    "contributionCount": 3,
@@ -1854,7 +1819,12 @@
   },
   {
    "date": "2026-12-26",
-   "contributionCount": 9,
+   "contributionCount": 18,
+   "contributionLevel": "FIRST_QUARTILE"
+  },
+  {
+   "date": "2026-12-27",
+   "contributionCount": 2,
    "contributionLevel": "FIRST_QUARTILE"
   }
  ],
@@ -1875,7 +1845,7 @@
  "contributions": [
   {
    "repo": "agno-agi/agno",
-   "stars": 43625,
+   "stars": 43626,
    "prs": [],
    "issue_list": [
     {
@@ -1889,7 +1859,7 @@
   },
   {
    "repo": "tonhowtf/omniget",
-   "stars": 15106,
+   "stars": 15112,
    "prs": [
     {
      "number": 496,
@@ -1921,7 +1891,7 @@
   },
   {
    "repo": "neuml/txtai",
-   "stars": 13886,
+   "stars": 13894,
    "prs": [
     {
      "number": 1651,
@@ -1935,7 +1905,7 @@
   },
   {
    "repo": "NVIDIA/NeMo-Agent-Toolkit",
-   "stars": 2725,
+   "stars": 2726,
    "prs": [
     {
      "number": 1906,
@@ -1949,7 +1919,7 @@
   },
   {
    "repo": "google/adk-docs",
-   "stars": 1572,
+   "stars": 1573,
    "prs": [
     {
      "number": 1854,
@@ -1963,7 +1933,7 @@
   },
   {
    "repo": "IAAR-Shanghai/Awesome-AI-Memory",
-   "stars": 1345,
+   "stars": 1346,
    "prs": [
     {
      "number": 57,
@@ -2121,7 +2091,7 @@
   },
   {
    "repo": "maximem-ai/maximem_synap_core",
-   "stars": 35,
+   "stars": 36,
    "prs": [
     {
      "number": 91,
