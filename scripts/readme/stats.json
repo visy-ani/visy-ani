@@ -1,6 +1,6 @@
 {
- "fetched": "2026-12-27",
- "total": 7817,
+ "fetched": "2026-12-28",
+ "total": 7599,
  "days": [
   {
    "date": "2025-12-28",
@@ -1826,6 +1826,11 @@
    "date": "2026-12-27",
    "contributionCount": 2,
    "contributionLevel": "FIRST_QUARTILE"
+  },
+  {
+   "date": "2026-12-28",
+   "contributionCount": 0,
+   "contributionLevel": "NONE"
   }
  ],
  "languages": [
@@ -1845,7 +1850,7 @@
  "contributions": [
   {
    "repo": "agno-agi/agno",
-   "stars": 43626,
+   "stars": 43644,
    "prs": [],
    "issue_list": [
     {
@@ -1859,7 +1864,7 @@
   },
   {
    "repo": "tonhowtf/omniget",
-   "stars": 15112,
+   "stars": 15122,
    "prs": [
     {
      "number": 496,
@@ -1891,7 +1896,7 @@
   },
   {
    "repo": "neuml/txtai",
-   "stars": 13894,
+   "stars": 13913,
    "prs": [
     {
      "number": 1651,
@@ -1919,7 +1924,7 @@
   },
   {
    "repo": "google/adk-docs",
-   "stars": 1573,
+   "stars": 1575,
    "prs": [
     {
      "number": 1854,
@@ -1961,7 +1966,7 @@
   },
   {
    "repo": "deepset-ai/haystack-integrations",
-   "stars": 116,
+   "stars": 117,
    "prs": [
     {
      "number": 471,
@@ -1975,7 +1980,7 @@
   },
   {
    "repo": "maximem-ai/maximem_synap_sdk",
-   "stars": 83,
+   "stars": 84,
    "prs": [
     {
      "number": 75,
@@ -2057,7 +2062,7 @@
   },
   {
    "repo": "pipecat-ai/docs",
-   "stars": 49,
+   "stars": 50,
    "prs": [
     {
      "number": 785,
