@@ -1,6 +1,6 @@
 {
- "fetched": "2026-12-28",
- "total": 7599,
+ "fetched": "2026-12-29",
+ "total": 7615,
  "days": [
   {
    "date": "2025-12-28",
@@ -1831,6 +1831,11 @@
    "date": "2026-12-28",
    "contributionCount": 0,
    "contributionLevel": "NONE"
+  },
+  {
+   "date": "2026-12-29",
+   "contributionCount": 16,
+   "contributionLevel": "FIRST_QUARTILE"
   }
  ],
  "languages": [
@@ -1850,7 +1855,7 @@
  "contributions": [
   {
    "repo": "agno-agi/agno",
-   "stars": 43644,
+   "stars": 43655,
    "prs": [],
    "issue_list": [
     {
@@ -1864,7 +1869,7 @@
   },
   {
    "repo": "tonhowtf/omniget",
-   "stars": 15122,
+   "stars": 15133,
    "prs": [
     {
      "number": 496,
@@ -1896,7 +1901,7 @@
   },
   {
    "repo": "neuml/txtai",
-   "stars": 13913,
+   "stars": 13920,
    "prs": [
     {
      "number": 1651,
@@ -1910,7 +1915,7 @@
   },
   {
    "repo": "NVIDIA/NeMo-Agent-Toolkit",
-   "stars": 2726,
+   "stars": 2725,
    "prs": [
     {
      "number": 1906,
@@ -1924,7 +1929,7 @@
   },
   {
    "repo": "google/adk-docs",
-   "stars": 1575,
+   "stars": 1576,
    "prs": [
     {
      "number": 1854,
@@ -2131,6 +2136,18 @@
    ],
    "issue_list": [
     {
+     "number": 14,
+     "title": "Server reports healthy with a model key that does not work",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/14",
+     "date": "2026-12-29"
+    },
+    {
+     "number": 8,
+     "title": "A failed or stuck ingestion blocks the same text for 7 days",
+     "url": "https://github.com/maximem-ai/maximem_synap_core/issues/8",
+     "date": "2026-12-29"
+    },
+    {
      "number": 18,
      "title": "Idle compaction sweep misses turns that arrive during a compaction",
      "url": "https://github.com/maximem-ai/maximem_synap_core/issues/18",
@@ -2311,7 +2328,7 @@
      "date": "2026-11-17"
     }
    ],
-   "issues": 30
+   "issues": 32
   },
   {
    "repo": "Stellenbosch-Technologies/rhebok",
