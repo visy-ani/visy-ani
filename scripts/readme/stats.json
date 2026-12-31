@@ -1,6 +1,6 @@
 {
- "fetched": "2026-12-30",
- "total": 7640,
+ "fetched": "2026-12-31",
+ "total": 7641,
  "days": [
   {
    "date": "2025-12-28",
@@ -1839,8 +1839,13 @@
   },
   {
    "date": "2026-12-30",
-   "contributionCount": 2,
+   "contributionCount": 3,
    "contributionLevel": "FIRST_QUARTILE"
+  },
+  {
+   "date": "2026-12-31",
+   "contributionCount": 0,
+   "contributionLevel": "NONE"
   }
  ],
  "languages": [
@@ -1860,7 +1865,7 @@
  "contributions": [
   {
    "repo": "agno-agi/agno",
-   "stars": 43656,
+   "stars": 43660,
    "prs": [],
    "issue_list": [
     {
@@ -1874,7 +1879,7 @@
   },
   {
    "repo": "tonhowtf/omniget",
-   "stars": 15140,
+   "stars": 15154,
    "prs": [
     {
      "number": 496,
@@ -1906,7 +1911,7 @@
   },
   {
    "repo": "neuml/txtai",
-   "stars": 13922,
+   "stars": 13923,
    "prs": [
     {
      "number": 1651,
@@ -1962,7 +1967,7 @@
   },
   {
    "repo": "langchain-ai/docs",
-   "stars": 479,
+   "stars": 480,
    "prs": [
     {
      "number": 4005,
@@ -1976,7 +1981,7 @@
   },
   {
    "repo": "deepset-ai/haystack-integrations",
-   "stars": 117,
+   "stars": 118,
    "prs": [
     {
      "number": 471,
@@ -2086,7 +2091,7 @@
   },
   {
    "repo": "emreocell/Praxi-Bot",
-   "stars": 43,
+   "stars": 44,
    "prs": [
     {
      "number": 740,
